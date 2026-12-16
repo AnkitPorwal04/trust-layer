@@ -7,7 +7,7 @@ name = "trust-layer"
 version = "0.2.0"
 description = "Runnable checks for agent reliability: pass^k, judge agreement, said it against did it. Standard library only."
 readme = "README.md"
-license = { text = "MIT" }
+license = "Apache-2.0"
 requires-python = ">=3.10"
 authors = [{ name = "Anup Sahoo" }]
 dependencies = []

@@ -1,7 +1,7 @@
 # The Trust Layer
 
 [![CI](https://github.com/anupsahoo/trust-layer/actions/workflows/ci.yml/badge.svg)](https://github.com/anupsahoo/trust-layer/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-14213d.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-14213d.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-fca311.svg)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-14213d.svg)
 
@@ -108,4 +108,4 @@ If one of these checks saved you a bad release, a star helps the next person fin
 
 ## License
 
-[MIT](LICENSE)
+The code is [Apache 2.0](LICENSE). The written editions, images and the name "The Trust Layer" are the author's, all rights reserved (see [NOTICE](NOTICE)).

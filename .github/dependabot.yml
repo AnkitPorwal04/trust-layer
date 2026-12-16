@@ -1,0 +1,18 @@
+# The checks themselves have no dependencies. Dependabot here keeps the GitHub Actions
+# used by the workflows current, so a known problem in an action is patched quickly.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    labels:
+      - dependencies
+    groups:
+      actions:
+        patterns:
+          - "*"

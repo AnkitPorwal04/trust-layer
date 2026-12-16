@@ -26,3 +26,9 @@ Include the version or commit, what an attacker could do, and the smallest steps
 In scope: anything in `check.py`, the edition scripts, the pull request gate, or the GitHub Action that lets a crafted input file run code, reach the network, read or write a file outside the one given, or leak a secret from a run.
 
 Out of scope: a vulnerability only in one of this project's build or development dependencies that never affects someone running the published checks. Those are tracked as ordinary dependency updates.
+
+## Dependencies
+
+The published checks have no third-party dependencies. They use the Python standard library only, which is the smallest possible attack surface and the reason there is no `requirements.txt` or lock file.
+
+The only outside code this repository uses is the set of GitHub Actions in its workflows. [Dependabot](.github/dependabot.yml) proposes an update when one of those actions releases a fix, grouped into a weekly pull request, and those updates follow the same gate and review as any other change.
