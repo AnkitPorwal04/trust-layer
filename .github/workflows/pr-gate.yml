@@ -1,0 +1,43 @@
+# Every pull request is read as data by the gate on the main branch. Its code is never run here,
+# and a pull request cannot change these checks for itself: this workflow always comes from main.
+name: PR gate
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Gate · ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [linked-issue, size, file-types, protected-paths, frozen-editions, tests-with-code, no-new-dependencies,
+                stdlib-only, no-network-no-exec, python-3.10, style, no-secrets, commit-messages, docs-for-flags]
+    steps:
+      - name: The gate, from main
+        uses: actions/checkout@v4
+      - name: The pull request, as files only
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          path: pr
+          persist-credentials: false
+      - name: ${{ matrix.check }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_DIR: pr
+        run: python3 .github/gate/gate.py "${{ matrix.check }}"

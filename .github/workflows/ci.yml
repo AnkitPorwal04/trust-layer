@@ -40,6 +40,15 @@ jobs:
           git diff --exit-code -- samples
       - name: check.py prints the editions' numbers from the samples
         run: python -m unittest discover -s tests -v
+      - name: Every check prints the same thing twice
+        shell: bash
+        run: |
+          for args in "passk samples/runs.csv" "passk samples/runs.csv --k 5" "judge samples/labels_tone_judge.csv" "judge samples/labels_rubric_judge.csv" "effects samples/effects.csv"; do
+            a=$(python check.py $args); b=$(python check.py $args)
+            [ "$a" = "$b" ] || { echo "not the same twice: $args"; exit 1; }
+          done
+      - name: The gate's own code parses
+        run: python -c "import ast, pathlib; ast.parse(pathlib.Path('.github/gate/gate.py').read_text(encoding='utf-8'))"
 
   action:
     name: The action · ${{ matrix.os }}
