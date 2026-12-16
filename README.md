@@ -19,7 +19,7 @@ cd trust-layer
 python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 ```
 
-Then swap the sample for your own CSV. Standard library only, Python 3.10 or newer, no install, no API key.
+Then swap the sample for your own CSV. Standard library only, Python 3.10 or newer, no install, no API key, and the checks open no network connection. (A separate, opt-in [usage sharing](TELEMETRY.md) exists; it is off by default and the checks never use it.)
 
 | Check | The question | Columns your CSV needs | From edition |
 | --- | --- | --- | --- |

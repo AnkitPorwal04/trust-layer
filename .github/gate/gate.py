@@ -22,7 +22,7 @@ PR_DIR = Path(os.environ.get("PR_DIR", "pr")).resolve()
 MAX_ADDED, MAX_FILES, MAX_BYTES, MAX_LINE = 400, 12, 200_000, 130
 ALLOWED_TYPES = {".py", ".md", ".csv", ".jsonl", ".json", ".yml", ".yaml", ".svg", ".toml"}
 ALLOWED_NAMES = {"LICENSE", "CODEOWNERS", ".gitignore", ".gitattributes"}
-OWNER_ONLY = (".github/", "tools/", "action.yml", "pyproject.toml", "LICENSE", "CODEOWNERS", ".gitattributes", ".gitignore")
+OWNER_ONLY = (".github/", "tools/", "action.yml", "pyproject.toml", "LICENSE", "CODEOWNERS", ".gitattributes", ".gitignore", "telemetry.py")
 PACKAGING = re.compile(r"(^|/)(requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile|poetry\.lock|uv\.lock|environment\.ya?ml)$")
 BANNED_IMPORTS = {"socket", "ssl", "urllib", "http", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib", "xmlrpc",
                   "webbrowser", "ctypes", "pickle", "marshal", "shelve", "subprocess", "multiprocessing", "pty",
