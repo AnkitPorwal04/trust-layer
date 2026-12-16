@@ -207,6 +207,24 @@ def commit_messages(files):
     return out
 
 
+def dco_signoff(files):
+    """Every commit must carry a Signed-off-by line matching its author (the DCO).
+    This keeps the right to license the project clear as it grows. The maintainer is exempt."""
+    if OWNER:
+        return []
+    out = []
+    for c in api(f"repos/{REPO}/pulls/{PR}/commits"):
+        message = c["commit"]["message"]
+        author = c["commit"]["author"]
+        signoffs = re.findall(r"(?im)^\s*signed-off-by:\s*(.+?)\s*<([^>]+)>\s*$", message)
+        if not signoffs:
+            out.append(f"{c['sha'][:7]}: no Signed-off-by line. Commit with git commit -s so the "
+                       f"sign-off reads: Signed-off-by: {author['name']} <{author['email']}>")
+        elif not any(email.lower() == author["email"].lower() for _, email in signoffs):
+            out.append(f"{c['sha'][:7]}: the Signed-off-by email does not match the commit author {author['email']}")
+    return out
+
+
 def docs_for_flags(files):
     readme = PR_DIR / "README.md"
     text = readme.read_text(encoding="utf-8") if readme.is_file() and not readme.is_symlink() else ""
@@ -220,6 +238,7 @@ CHECKS = {
     "frozen-editions": frozen_editions, "tests-with-code": tests_with_code, "no-new-dependencies": no_new_dependencies,
     "stdlib-only": stdlib_only, "no-network-no-exec": no_network_no_exec, "python-3.10": python_310, "style": style,
     "no-secrets": no_secrets, "commit-messages": commit_messages, "docs-for-flags": docs_for_flags,
+    "dco-signoff": dco_signoff,
 }
 
 if __name__ == "__main__":

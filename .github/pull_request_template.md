@@ -8,3 +8,4 @@ Closes #
 - [ ] Standard library only, nothing to install, nothing that reaches the network
 - [ ] `check.py` changes come with a test, and new flags are in the README
 - [ ] No edition folder, workflow, tooling or packaging file is touched
+- [ ] My commits are signed off (`git commit -s`)

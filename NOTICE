@@ -1,0 +1,19 @@
+The Trust Layer
+Copyright (c) 2026 Anup Sahoo
+
+This repository contains two different kinds of work, under two different terms.
+
+1. The software (check.py, the edition scripts, the pull request gate, the
+   GitHub Action, and the tests) is released under the license in the LICENSE
+   file. You may use, change and redistribute it under those terms. When you
+   redistribute it, keep this notice and the copyright line.
+
+2. The written editions of The Trust Layer, the article text, the data sheets,
+   the cover images and the other artwork are copyright Anup Sahoo, all rights
+   reserved. The open-source license above does NOT cover them. The scripts
+   reproduce the numbers; the writing around them is not yours to republish.
+
+"The Trust Layer" and "Beyond Models" are names used by Anup Sahoo to identify
+his newsletter and his work. The license covers the code, not the name. A fork
+is welcome, but please give it your own name and do not present it as The Trust
+Layer or imply that Anup Sahoo endorses it.

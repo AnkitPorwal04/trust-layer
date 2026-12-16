@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         check: [linked-issue, size, file-types, protected-paths, frozen-editions, tests-with-code, no-new-dependencies,
-                stdlib-only, no-network-no-exec, python-3.10, style, no-secrets, commit-messages, docs-for-flags]
+                stdlib-only, no-network-no-exec, python-3.10, style, no-secrets, commit-messages, docs-for-flags, dco-signoff]
     steps:
       - name: The gate, from main
         uses: actions/checkout@v4
