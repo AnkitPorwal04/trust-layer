@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea discussion
+    url: https://github.com/anupsahoo/trust-layer/discussions
+    about: Ask how to use a check, or talk through an idea before opening an issue.
+  - name: Report a security problem
+    url: https://github.com/anupsahoo/trust-layer/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue.
