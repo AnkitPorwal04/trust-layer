@@ -18,7 +18,7 @@ def read(path: Path) -> list[dict]:
 
 def write(name: str, header: list[str], rows: list[list]) -> None:
     with open(OUT / name, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
         w.writerows(rows)
     print(f"samples/{name}: {len(rows)} rows")

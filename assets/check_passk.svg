@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="669" height="254" viewBox="0 0 669 254" role="img" aria-label="python3 check.py passk samples/runs.csv">
+<rect width="100%" height="100%" rx="10" fill="#14213d"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+<text x="22" y="37" fill="#fca311" xml:space="preserve">$ python3 check.py passk samples/runs.csv</text>
+<text x="22" y="58" fill="#e5e5e5" xml:space="preserve">200 tasks, 4000 runs</text>
+<text x="22" y="79" fill="#e5e5e5" xml:space="preserve">pass@1    79.8%   one run works</text>
+<text x="22" y="100" fill="#e5e5e5" xml:space="preserve">pass@3    98.4%   at least one of 3 runs works</text>
+<text x="22" y="121" fill="#e5e5e5" xml:space="preserve">pass^3    53.8%   all 3 runs work   95% interval 48% to 56%</text>
+<text x="22" y="142" fill="#e5e5e5" xml:space="preserve">tasks that never failed: 22 of 200</text>
+<text x="22" y="163" fill="#e5e5e5" xml:space="preserve">tasks that never passed: 0 of 200</text>
+<text x="22" y="184" fill="#e5e5e5" xml:space="preserve">release bar: pass^3 at least 70%   verdict: DO NOT SHIP</text>
+<text x="22" y="205" fill="#e5e5e5" xml:space="preserve"></text>
+<text x="22" y="226" fill="#9aa5b8" xml:space="preserve">exit code 0  |  commit f34cab4  |  Python 3.13.16  |  2026-12-16 10:25 UTC</text>
+</g>
+</svg>
