@@ -1,0 +1,42 @@
+# Readers run these scripts on their own laptops, so CI does the same:
+# Windows, Mac and Linux, three Python versions, a fresh checkout, standard library only.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run every edition as its README says, then check its published numbers
+        shell: bash
+        run: |
+          for d in editions/tl-*/; do
+            s=$(ls "$d"*.py | head -1)
+            echo "== $s"
+            (cd "$d" && python "$(basename "$s")" && python "$(basename "$s")" --check) || exit 1
+          done
+      - name: The samples still come out of the editions
+        shell: bash
+        run: |
+          python samples/build_samples.py
+          git diff --exit-code -- samples
+      - name: check.py prints the editions' numbers from the samples
+        run: python -m unittest discover -s tests -v
