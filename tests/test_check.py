@@ -32,6 +32,25 @@ class PassK(unittest.TestCase):
         self.assertAlmostEqual(r["pass^3"], 0.53829, places=3)
         self.assertAlmostEqual(check.passk_numbers(str(S / "runs.csv"), 5)["pass^5"], 0.388675, places=3)
 
+    def test_groups_match_edition_19(self):
+        g = check.passk_numbers(str(S / "runs.csv"), 5)["groups"]
+        self.assertEqual(list(g), ["1 tool", "2 tools", "3 tools", "5 tools"])
+        self.assertEqual([x["tasks"] for x in g.values()], [50, 50, 50, 50])
+        self.assertAlmostEqual(g["1 tool"]["pass^5"], 0.66276, places=3)
+        self.assertAlmostEqual(g["5 tools"]["pass^5"], 0.137, places=3)
+        self.assertAlmostEqual(g["5 tools"]["pass@1"], 0.67, places=9)
+        self.assertEqual(g["3 tools"]["never_failed"], 1)
+
+    def test_no_group_column_means_no_groups(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "runs.csv"
+            p.write_text("task,passed\nA,1\nA,1\nA,0\n", encoding="utf-8")
+            self.assertNotIn("groups", check.passk_numbers(str(p), 3))
+            p.write_text("task,group,passed\nA,x,1\nA,y,1\nA,x,0\n", encoding="utf-8")
+            code, _, err = run("passk", str(p))
+            self.assertEqual(code, 2)
+            self.assertIn("two groups", err)
+
     def test_interval_contains_the_estimate(self):
         r = check.passk_numbers(str(S / "runs.csv"), 3)
         lo, hi = r["interval"]

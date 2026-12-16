@@ -40,3 +40,40 @@ jobs:
           git diff --exit-code -- samples
       - name: check.py prints the editions' numbers from the samples
         run: python -m unittest discover -s tests -v
+
+  action:
+    name: The action · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: passk reports without failing the job
+        uses: ./
+        with:
+          check: passk
+          file: samples/runs.csv
+          gate: "false"
+      - name: passk passes a bar it meets
+        uses: ./
+        with:
+          check: passk
+          file: samples/runs.csv
+          bar: "0.50"
+      - name: judge passes on the rubric judge
+        uses: ./
+        with:
+          check: judge
+          file: samples/labels_rubric_judge.csv
+      - name: a missed bar fails the step
+        id: missed
+        continue-on-error: true
+        uses: ./
+        with:
+          check: effects
+          file: samples/effects.csv
+      - name: and the failure was real
+        shell: bash
+        run: test "${{ steps.missed.outcome }}" = "failure"

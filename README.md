@@ -23,7 +23,7 @@ Then swap the sample for your own CSV. Standard library only, Python 3.10 or new
 
 | Check | The question | Columns your CSV needs | From edition |
 | --- | --- | --- | --- |
-| `check.py passk runs.csv` | Does the agent pass every time, or only once? | `task`, `passed`, one row per run | 19 |
+| `check.py passk runs.csv` | Does the agent pass every time, or only once? | `task`, `passed`, one row per run. Optional `group` | 19 |
 | `check.py judge labels.csv` | Does the judge agree with a human, beyond luck? | `human`, `judge`, one row per graded item | 17 |
 | `check.py effects effects.csv` | Did the agent do it, or only say it? | `task`, `text_pass`, `effect_pass` | 18 |
 
@@ -31,13 +31,22 @@ Extra columns are ignored. `passed`, `text_pass` and `effect_pass` take 1 or 0, 
 
 ### What each one prints
 
-**passk** counts the same runs three ways. pass@1 is the chance one run works. pass@k is the chance at least one of k runs works. pass^k is the chance all k runs work, which is what a customer who comes back feels. `--k 5` changes k, `--bar 0.80` changes the release bar.
+**passk** counts the same runs three ways. pass@1 is the chance one run works. pass@k is the chance at least one of k runs works. pass^k is the chance all k runs work, which is what a customer who comes back feels. `--k 5` changes k, `--bar 0.80` changes the release bar. Add a `group` column, for example the number of tools a task needs, and it prints one line per group before the total.
 
 **judge** prints the table of human against judge, the agreement, the agreement luck alone would give, and Cohen's kappa. A judge that says "good" to everything can agree with the human 80% of the time and still have a kappa of 0.00:
 
 ![python3 check.py judge samples/labels_tone_judge.csv](assets/check_judge.svg)
 
 **effects** counts the tasks where the reply looked right and the system of record says nothing happened.
+
+### Install it as a command
+
+```bash
+pipx install git+https://github.com/anupsahoo/trust-layer
+trustlayer passk runs.csv
+```
+
+It installs one file and no dependencies. `pip install git+https://github.com/anupsahoo/trust-layer` works too.
 
 ### Block a release in CI
 
@@ -46,6 +55,18 @@ Extra columns are ignored. `passed`, `text_pass` and `effect_pass` take 1 or 0, 
 ```yaml
 - name: Release gate, the agent must pass three runs in a row on 70% of tasks
   run: python3 check.py passk runs.csv --k 3 --bar 0.70 --gate
+```
+
+Or use it as a GitHub Action, with nothing to copy into your repo. The result is also written to the job summary.
+
+```yaml
+- uses: actions/checkout@v4
+- uses: anupsahoo/trust-layer@v0.2.0
+  with:
+    check: passk        # or judge, or effects
+    file: runs.csv
+    k: 3
+    bar: "0.70"
 ```
 
 ## The editions

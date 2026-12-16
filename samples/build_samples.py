@@ -24,12 +24,13 @@ def write(name: str, header: list[str], rows: list[list]) -> None:
     print(f"samples/{name}: {len(rows)} rows")
 
 
-# Edition 19: 200 tasks, 20 runs each. One row per run.
+# Edition 19: 200 tasks, 20 runs each. One row per run. The group is the length of the tool chain.
 runs = []
 for r in read(ED / "tl-19-pass-k" / "results.csv"):
     passes = int(r["passes"])
-    runs += [[r["task"], i + 1, 1 if i < passes else 0] for i in range(20)]
-write("runs.csv", ["task", "run", "passed"], runs)
+    tools = "1 tool" if r["length"] == "1" else f"{r['length']} tools"
+    runs += [[r["task"], tools, i + 1, 1 if i < passes else 0] for i in range(20)]
+write("runs.csv", ["task", "group", "run", "passed"], runs)
 
 # Edition 17: the 40 tuning replies, graded by a human and by each judge.
 tune = [r for r in read(ED / "tl-17-judge" / "results.csv") if r["split"] == "tune"]

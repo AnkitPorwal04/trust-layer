@@ -27,8 +27,9 @@ class BadInput(Exception):
 
 
 # Reading the CSV ----------------------------------------------------------------
-def read_rows(path: str, needed: tuple[str, ...]) -> list[dict]:
-    """Rows of the CSV with the needed columns, header matched without case."""
+def read_rows(path: str, needed: tuple[str, ...], optional: tuple[str, ...] = ()) -> list[dict]:
+    """Rows of the CSV with the needed columns, header matched without case.
+    Optional columns are included when the file has them."""
     try:
         f = open(path, newline="", encoding="utf-8-sig")
     except OSError as err:
@@ -39,7 +40,8 @@ def read_rows(path: str, needed: tuple[str, ...]) -> list[dict]:
         missing = [c for c in needed if c not in names]
         if missing:
             raise BadInput(f"{path} needs the columns {', '.join(needed)}. Missing: {', '.join(missing)}")
-        rows = [{c: (row[names[c]] or "").strip() for c in needed} for row in reader]
+        wanted = needed + tuple(c for c in optional if c in names)
+        rows = [{c: (row[names[c]] or "").strip() for c in wanted} for row in reader]
     if not rows:
         raise BadInput(f"{path} has a header and no rows")
     return rows
@@ -84,18 +86,7 @@ def interval(counts: list[tuple[int, int]], k: int, n_boot: int = 1000, seed: in
     return max(0.0, lo), min(1.0, hi)
 
 
-def passk_numbers(path: str, k: int) -> dict:
-    by_task: dict[str, list[bool]] = {}
-    for line, row in enumerate(read_rows(path, ("task", "passed")), start=2):
-        if not row["task"]:
-            raise BadInput(f"{path}, row {line}: the task column is empty")
-        by_task.setdefault(row["task"], []).append(as_bool(row["passed"], path, line))
-    counts = [(len(runs), sum(runs)) for runs in by_task.values()]
-    short = [t for t, runs in by_task.items() if len(runs) < k]
-    if short:
-        raise BadInput(f"pass^{k} needs at least {k} runs of every task. "
-                       f"{len(short)} task(s) have fewer, the first is {short[0]!r}.")
-
+def passk_summary(counts: list[tuple[int, int]], k: int) -> dict:
     def mean(f) -> float:
         return sum(f(n, c) for n, c in counts) / len(counts)
 
@@ -111,12 +102,42 @@ def passk_numbers(path: str, k: int) -> dict:
     }
 
 
+def passk_numbers(path: str, k: int) -> dict:
+    by_task: dict[str, list[bool]] = {}
+    group_of: dict[str, str] = {}
+    for line, row in enumerate(read_rows(path, ("task", "passed"), optional=("group",)), start=2):
+        if not row["task"]:
+            raise BadInput(f"{path}, row {line}: the task column is empty")
+        by_task.setdefault(row["task"], []).append(as_bool(row["passed"], path, line))
+        group = row.get("group", "")
+        if group_of.setdefault(row["task"], group) != group:
+            raise BadInput(f"{path}, row {line}: task {row['task']!r} is in two groups, "
+                           f"{group_of[row['task']]!r} and {group!r}")
+    short = [t for t, runs in by_task.items() if len(runs) < k]
+    if short:
+        raise BadInput(f"pass^{k} needs at least {k} runs of every task. "
+                       f"{len(short)} task(s) have fewer, the first is {short[0]!r}.")
+    result = passk_summary([(len(runs), sum(runs)) for runs in by_task.values()], k)
+    names = list(dict.fromkeys(g for g in group_of.values() if g))
+    if names:        # one summary per group, in the order the groups first appear
+        result["groups"] = {g: passk_summary([(len(runs), sum(runs)) for t, runs in by_task.items()
+                                              if group_of[t] == g], k) for g in names}
+    return result
+
+
 def cmd_passk(args) -> int:
     k = args.k
     r = passk_numbers(args.csv, k)
     lo, hi = r["interval"]
     ok = r[f"pass^{k}"] >= args.bar
     print(f"{r['tasks']} tasks, {r['runs']} runs")
+    if "groups" in r:
+        width = max(len("group"), *(len(g) for g in r["groups"])) + 2
+        print(f"{'group':<{width}}{'tasks':>6}{'pass@1':>9}{f'pass@{k}':>9}{f'pass^{k}':>9}{'never failed':>15}")
+        for g, x in r["groups"].items():
+            print(f"{g:<{width}}{x['tasks']:>6}{x['pass@1']:>9.1%}{x[f'pass@{k}']:>9.1%}{x[f'pass^{k}']:>9.1%}"
+                  f"{str(x['never_failed']) + ' of ' + str(x['tasks']):>15}")
+        print("all groups together:")
     print(f"pass@1   {r['pass@1']:>6.1%}   one run works")
     if k > 1:
         print(f"pass@{k}   {r[f'pass@{k}']:>6.1%}   at least one of {k} runs works")
@@ -191,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="check.py", description="Run The Trust Layer checks on your own agent's logs.")
     sub = parser.add_subparsers(dest="check", required=True)
 
-    p = sub.add_parser("passk", help="pass@1, pass@k and pass^k. CSV columns: task, passed (one row per run)")
+    p = sub.add_parser("passk", help="pass@1, pass@k and pass^k. CSV columns: task, passed (one row per run), optional group")
     p.add_argument("csv")
     p.add_argument("--k", type=int, default=3, help="runs that must all pass (default 3)")
     p.add_argument("--bar", type=float, default=0.70, help="pass^k a release must reach (default 0.70)")

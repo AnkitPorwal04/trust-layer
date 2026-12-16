@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trust-layer"
+version = "0.2.0"
+description = "Runnable checks for agent reliability: pass^k, judge agreement, said it against did it. Standard library only."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Anup Sahoo" }]
+dependencies = []
+keywords = ["agents", "evals", "llm-evaluation", "reliability", "pass-k"]
+
+[project.urls]
+Homepage = "https://github.com/anupsahoo/trust-layer"
+Newsletter = "https://www.linkedin.com/newsletters/the-trust-layer-7470785250013388800/"
+
+[project.scripts]
+trustlayer = "check:main"
+
+[tool.setuptools]
+py-modules = ["check"]
