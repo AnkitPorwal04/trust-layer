@@ -43,7 +43,7 @@ jobs:
       - name: Every check prints the same thing twice
         shell: bash
         run: |
-          for args in "passk samples/runs.csv" "passk samples/runs.csv --k 5" "judge samples/labels_tone_judge.csv" "judge samples/labels_rubric_judge.csv" "effects samples/effects.csv"; do
+          for args in "passk samples/runs.csv" "passk samples/runs.csv --k 5" "judge samples/labels_tone_judge.csv" "judge samples/labels_rubric_judge.csv" "effects samples/effects.csv" "team samples/team.csv" "drift samples/scores.csv" "calibrate samples/answers.csv"; do
             a=$(python check.py $args); b=$(python check.py $args)
             [ "$a" = "$b" ] || { echo "not the same twice: $args"; exit 1; }
           done

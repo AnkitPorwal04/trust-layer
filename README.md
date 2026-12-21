@@ -1,7 +1,7 @@
 # The Trust Layer
 
 [![CI](https://github.com/anupsahoo/trust-layer/actions/workflows/ci.yml/badge.svg)](https://github.com/anupsahoo/trust-layer/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-14213d.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-14213d.svg)](https://github.com/anupsahoo/trust-layer/blob/main/LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-fca311.svg)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-14213d.svg)
 
@@ -9,9 +9,16 @@
 
 Runnable checks for agent reliability. Every number in every edition of [The Trust Layer](https://www.linkedin.com/newsletters/the-trust-layer-7470785250013388800/) comes out of a script in this repo, and the same checks run on your own agent's logs.
 
-![python3 check.py passk samples/runs.csv](assets/check_passk.svg)
+![python3 check.py passk samples/runs.csv](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_passk.svg)
 
 ## Check your own agent
+
+```bash
+pip install trustlayer-evals
+trustlayer-evals passk runs.csv
+```
+
+Or clone it and try the samples first:
 
 ```bash
 git clone https://github.com/anupsahoo/trust-layer
@@ -19,15 +26,19 @@ cd trust-layer
 python3 check.py passk samples/runs.csv   # on Windows: python check.py ...
 ```
 
-Then swap the sample for your own CSV. Standard library only, Python 3.10 or newer, no install, no API key, and the checks open no network connection. (A separate, opt-in [usage sharing](TELEMETRY.md) exists; it is off by default and the checks never use it.)
+`python3 check.py` and `trustlayer-evals` are the same tool. It reads logs you already have, from any framework or language. Python 3.10 or newer, no dependencies, no API key, and the checks open no network connection. (A separate, opt-in [usage sharing](https://github.com/anupsahoo/trust-layer/blob/main/TELEMETRY.md) exists; it is off by default and the checks never use it.)
 
 | Check | The question | Columns your CSV needs | From edition |
 | --- | --- | --- | --- |
-| `check.py passk runs.csv` | Does the agent pass every time, or only once? | `task`, `passed`, one row per run. Optional `group` | 19 |
-| `check.py judge labels.csv` | Does the judge agree with a human, beyond luck? | `human`, `judge`, one row per graded item | 17 |
-| `check.py effects effects.csv` | Did the agent do it, or only say it? | `task`, `text_pass`, `effect_pass` | 18 |
+| `passk` | Does the agent pass every time, or only once? | `task`, `passed`, one row per run. Optional `group` | 19 |
+| `judge` | Does the judge agree with a human, beyond luck? | `human`, `judge`, one row per graded item | 17 |
+| `effects` | Did the agent do it, or only say it? | `task`, `text_pass`, `effect_pass` | 18 |
+| `team` | Every agent passed. Was the customer right? | `task`, `outcome_pass`, `agent_evals_pass`, `handoff_complete`, `actions`. Optional `baseline_pass` | 20 |
+| `drift` | Did one topic get worse while the average held? | `week`, `slice`, `passed`, one row per question per week | 21 |
+| `calibrate` | When it says it is sure, is it right? | `confidence` (0 to 100), `passed` | 22 |
+| `gate` | Can we ship? Runs every check on your list | A JSON list, see [`samples/release.json`](https://github.com/anupsahoo/trust-layer/blob/main/samples/release.json) | 23 |
 
-Extra columns are ignored. `passed`, `text_pass` and `effect_pass` take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](samples).
+Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail. Each check has a working sample in [`samples/`](https://github.com/anupsahoo/trust-layer/tree/main/samples).
 
 ### What each one prints
 
@@ -35,18 +46,17 @@ Extra columns are ignored. `passed`, `text_pass` and `effect_pass` take 1 or 0, 
 
 **judge** prints the table of human against judge, the agreement, the agreement luck alone would give, and Cohen's kappa. A judge that says "good" to everything can agree with the human 80% of the time and still have a kappa of 0.00:
 
-![python3 check.py judge samples/labels_tone_judge.csv](assets/check_judge.svg)
+![python3 check.py judge samples/labels_tone_judge.csv](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_judge.svg)
 
 **effects** counts the tasks where the reply looked right and the system of record says nothing happened.
 
-### Install it as a command
+**team** shows how many wrong results passed every agent's own test, and whether they had a repeated action or a gap in a handoff.
 
-```bash
-pipx install git+https://github.com/anupsahoo/trust-layer
-trustlayer passk runs.csv
-```
+**drift** compares each topic with its own first three weeks, using the control rules hospital labs use. It flags a pattern, not one bad week.
 
-It installs one file and no dependencies. `pip install git+https://github.com/anupsahoo/trust-layer` works too.
+**calibrate** groups answers by how sure the agent said it was. A group under 30 answers is shown but not judged.
+
+**gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
 
 ### Block a release in CI
 
@@ -61,9 +71,9 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: anupsahoo/trust-layer@v0.2.0
+- uses: anupsahoo/trust-layer@v0.3.0
   with:
-    check: passk        # or judge, or effects
+    check: passk        # or any check above, or gate with a JSON list
     file: runs.csv
     k: 3
     bar: "0.70"
@@ -75,10 +85,14 @@ Each folder is one script, its data and a README. Run it, read it, change a numb
 
 | # | Edition | Folder | What came out |
 | --- | --- | --- | --- |
-| 16 | [One Paragraph. That Is All It Took to Hack My Agent.](https://anupsahoo.github.io/trust-layer/16) | [`tl-16-tool-attack`](editions/tl-16-tool-attack) | Instructions hidden in tool output changed something in 5 of 5 tuning attacks and 10 of 10 held out attacks. With a guard on every write, 0 of 15. The guard also blocked 4 of 50 clean tickets. |
-| 17 | [I Trusted My Agent Judge. It Was Guessing the Whole Time.](https://anupsahoo.github.io/trust-layer/17) | [`tl-17-judge`](editions/tl-17-judge) | A tone judge agreed with the human on 80% of 40 replies with a kappa of 0.00. A rubric judge reached 97.5% and 0.93, then 0.67 on replies it had never seen. |
-| 18 | [My Agent Did Nothing and Scored 100%.](https://anupsahoo.github.io/trust-layer/18) | [`tl-18-effects`](editions/tl-18-effects) | An agent that changed nothing scored 12 of 12 on its replies and 3 of 12 on effects. 550 in refunds was owed. One agent paid 0 and another paid 1,100. |
-| 19 | [Passed Once. Failed Forever.](https://anupsahoo.github.io/trust-layer/19) | [`tl-19-pass-k`](editions/tl-19-pass-k) | 200 tasks, 20 runs each. pass@1 80%, pass^3 54%, pass^5 39%. With five tools in a chain, pass^5 is 14%. |
+| 16 | [One Paragraph. That Is All It Took to Hack My Agent.](https://anupsahoo.github.io/trust-layer/16) | [`tl-16-tool-attack`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-16-tool-attack) | Instructions hidden in tool output changed something in 5 of 5 tuning attacks and 10 of 10 held out attacks. With a guard on every write, 0 of 15. The guard also blocked 4 of 50 clean tickets. |
+| 17 | [I Trusted My Agent Judge. It Was Guessing the Whole Time.](https://anupsahoo.github.io/trust-layer/17) | [`tl-17-judge`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-17-judge) | A tone judge agreed with the human on 80% of 40 replies with a kappa of 0.00. A rubric judge reached 97.5% and 0.93, then 0.67 on replies it had never seen. |
+| 18 | [My Agent Did Nothing and Scored 100%.](https://anupsahoo.github.io/trust-layer/18) | [`tl-18-effects`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-18-effects) | An agent that changed nothing scored 12 of 12 on its replies and 3 of 12 on effects. 550 in refunds was owed. One agent paid 0 and another paid 1,100. |
+| 19 | [Passed Once. Failed Forever.](https://anupsahoo.github.io/trust-layer/19) | [`tl-19-pass-k`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-19-pass-k) | 200 tasks, 20 runs each. pass@1 80%, pass^3 54%, pass^5 39%. With five tools in a chain, pass^5 is 14%. |
+| 20 | Every Agent Passed. The Team Failed. | [`tl-20-team`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-20-team) | Three agents scored 99.5%, 94.5% and 99.1%. The customer got the right refund 150 times in 200. 38 of the 50 wrong ones passed every agent's test. |
+| 21 | My Agent Got Worse. My Score Did Not. | [`tl-21-drift`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-21-drift) | The score was 92.8% in week 1 and week 10. Refund answers fell from 94% to 52%. |
+| 22 | My Agent Was Sure. It Was Wrong. | [`tl-22-sure`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-22-sure) | The agent said 85 to 89% sure 100 times and was right 49 times. |
+| 23 | The Checklist That Stopped 3 Launches. | [`tl-23-checklist`](https://github.com/anupsahoo/trust-layer/tree/main/editions/tl-23-checklist) | The same five items let 3 of 3 bad releases out when ticked by hand, and none when each item ran. |
 
 ```bash
 cd editions/tl-19-pass-k
@@ -91,11 +105,11 @@ python3 pass_k.py
 - CI runs every edition and every test on Windows, Mac and Linux, on Python 3.10, 3.12 and 3.13, from a fresh checkout.
 - The samples in `samples/` are rebuilt from the editions' own results in CI, so `check.py` on a sample prints the edition's number.
 - The agents and judges inside the editions are stand ins written in plain Python and seeded, so every machine gets the same result. `check.py` has no stand in. It only counts what is in your log.
-- The output images on this page are made by [`tools/terminal_svg.py`](tools/terminal_svg.py), which runs the command and saves what the terminal showed.
+- The output images on this page are made by [`tools/terminal_svg.py`](https://github.com/anupsahoo/trust-layer/blob/main/tools/terminal_svg.py), which runs the command and saves what the terminal showed.
 
 ## Found a number that does not reproduce?
 
-[Open an issue](https://github.com/anupsahoo/trust-layer/issues/new/choose) with the command and the output. I read every one. Ideas for a new check are welcome too, see [CONTRIBUTING.md](CONTRIBUTING.md).
+[Open an issue](https://github.com/anupsahoo/trust-layer/issues/new/choose) with the command and the output. I read every one. Ideas for a new check are welcome too, see [CONTRIBUTING.md](https://github.com/anupsahoo/trust-layer/blob/main/CONTRIBUTING.md).
 
 If one of these checks saved you a bad release, a star helps the next person find it.
 
@@ -108,4 +122,4 @@ If one of these checks saved you a bad release, a star helps the next person fin
 
 ## License
 
-The code is [Apache 2.0](LICENSE). The written editions, images and the name "The Trust Layer" are the author's, all rights reserved (see [NOTICE](NOTICE)).
+The code is [Apache 2.0](https://github.com/anupsahoo/trust-layer/blob/main/LICENSE). The written editions, images and the name "The Trust Layer" are the author's, all rights reserved (see [NOTICE](https://github.com/anupsahoo/trust-layer/blob/main/NOTICE)).

@@ -125,8 +125,8 @@ def frozen_editions(files):
 
 def tests_with_code(files):
     names = {f["filename"] for f in files}
-    return ["check.py changed and tests/test_check.py did not. Every change to a check needs a test."] \
-        if "check.py" in names and "tests/test_check.py" not in names else []
+    return ["trustlayer_evals.py changed and tests/test_check.py did not. Every change to a check needs a test."] \
+        if "trustlayer_evals.py" in names and "tests/test_check.py" not in names else []
 
 
 def no_new_dependencies(files):
@@ -134,7 +134,7 @@ def no_new_dependencies(files):
 
 
 def stdlib_only(files):
-    local = {"check"}
+    local = {"check", "trustlayer_evals"}
     out = []
     for name, tree in trees(files):
         for node in ast.walk(tree):
@@ -228,7 +228,7 @@ def dco_signoff(files):
 def docs_for_flags(files):
     readme = PR_DIR / "README.md"
     text = readme.read_text(encoding="utf-8") if readme.is_file() and not readme.is_symlink() else ""
-    flags = {m for name, line in added_lines(files) if name == "check.py"
+    flags = {m for name, line in added_lines(files) if name == "trustlayer_evals.py"
              for m in re.findall(r"add_argument\(\s*[\"'](--[a-z][a-z0-9-]*)[\"']", line)}
     return [f"{flag} is new in check.py and README.md does not mention it" for flag in sorted(flags) if flag not in text]
 

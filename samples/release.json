@@ -1,0 +1,7 @@
+[
+  {"item": "passes every time",    "run": ["passk", "samples/runs.csv", "--k", "3"]},
+  {"item": "judge agrees with me", "run": ["judge", "samples/labels_rubric_judge.csv"]},
+  {"item": "did what it said",     "run": ["effects", "samples/effects.csv"]},
+  {"item": "sure means right",     "run": ["calibrate", "samples/answers.csv"]},
+  {"item": "refund logs checked",  "run": ["effects", "samples/refunds.csv"]}
+]

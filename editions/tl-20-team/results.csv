@@ -1,0 +1,6 @@
+setup,right,paid_twice,overpaid,short,calls_per_ticket,intake_eval,policy_eval,payout_eval,bounced
+team,150,22,5096,205,3.115,0.995,0.945,0.9910313901345291,0
+team + contract,166,22,4478,205,3.36,0.995,0.945,0.9910313901345291,49
+team + contract + key,188,0,25,205,3.36,0.995,0.945,0.995,49
+one agent,167,22,4458,205,1.115,,,,
+one agent + key,187,0,15,210,1.115,,,,

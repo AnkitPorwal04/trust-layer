@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "trust-layer"
-version = "0.2.0"
-description = "Runnable checks for agent reliability: pass^k, judge agreement, said it against did it. Standard library only."
+name = "trustlayer-evals"
+version = "0.3.0"
+description = "Runnable checks for agent reliability on the logs you already have: repeat runs, judge agreement, real effects, agent teams, drift and confidence. No dependencies, no network."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
@@ -18,7 +18,7 @@ Homepage = "https://github.com/anupsahoo/trust-layer"
 Newsletter = "https://www.linkedin.com/newsletters/the-trust-layer-7470785250013388800/"
 
 [project.scripts]
-trustlayer = "check:main"
+trustlayer-evals = "trustlayer_evals:main"
 
 [tool.setuptools]
-py-modules = ["check"]
+py-modules = ["trustlayer_evals"]

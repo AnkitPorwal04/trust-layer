@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -123,6 +124,61 @@ class Input(unittest.TestCase):
 
     def test_missing_file(self):
         self.assertEqual(run("judge", "no_such_file.csv")[0], 2)
+
+
+class Team(unittest.TestCase):
+    def test_edition_20_numbers(self):
+        r = check.team_numbers(str(S / "team.csv"))
+        self.assertEqual((r["n"], r["evals"], r["right"], r["hidden"]), (200, 187, 150, 38))
+        self.assertEqual((r["twice"], r["gap"], r["both"], r["neither"], r["baseline"]), (22, 28, 8, 8, 167))
+        self.assertEqual(run("team", str(S / "team.csv"), "--gate")[0], 1)
+
+    def test_baseline_is_optional(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "t.csv"
+            p.write_text("task,outcome_pass,agent_evals_pass,handoff_complete,actions\nA,1,1,1,1\n", encoding="utf-8")
+            code, out, _ = run("team", str(p), "--gate")
+            self.assertEqual(code, 0)
+            self.assertNotIn("baseline", out)
+
+
+class Drift(unittest.TestCase):
+    def test_edition_21_flags(self):
+        r = check.drift_numbers(str(S / "scores.csv"))
+        self.assertEqual({k: v["flag"] for k, v in r.items()},
+                         {"billing": None, "refunds": (4, "down"), "shipping": None, "account": None, "product": (9, "up")})
+        self.assertEqual(run("drift", str(S / "scores.csv"), "--gate")[0], 1)
+
+    def test_a_perfect_start_does_not_crash(self):
+        self.assertIsNone(check.drift_flags([(w, 50, 50) for w in range(1, 6)]))
+        self.assertEqual(check.drift_flags([(1, 50, 50), (2, 50, 50), (3, 50, 50), (4, 30, 50)]), (4, "down"))
+
+
+class Calibrate(unittest.TestCase):
+    def test_edition_22_numbers(self):
+        r = check.calibrate_numbers(str(S / "answers.csv"))
+        self.assertEqual([b["n"] for b in r["buckets"]], [62, 100, 144, 694])
+        self.assertAlmostEqual(r["buckets"][1]["right"], 49.0)
+
+    def test_gate_blocks_and_zero_to_one_is_refused(self):
+        self.assertEqual(run("calibrate", str(S / "answers.csv"), "--gate")[0], 1)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "a.csv"
+            p.write_text("confidence,passed\n0.9,1\n", encoding="utf-8")
+            self.assertEqual(run("calibrate", str(p))[0], 2)
+
+
+class Gate(unittest.TestCase):
+    def test_missing_log_is_never_a_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "list.json"
+            good = ["judge", str(S / "labels_rubric_judge.csv")]
+            p.write_text(json.dumps([{"item": "judge", "run": good}]), encoding="utf-8")
+            self.assertEqual(run("gate", str(p))[0], 0)
+            p.write_text(json.dumps([{"item": "judge", "run": good}, {"item": "gone", "run": ["effects", "nope.csv"]}]), encoding="utf-8")
+            code, out, _ = run("gate", str(p))
+            self.assertEqual(code, 1)
+            self.assertIn("DID NOT RUN  gone", out)
 
 
 if __name__ == "__main__":

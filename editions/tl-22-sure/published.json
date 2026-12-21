@@ -1,0 +1,67 @@
+{
+ "n": 1000,
+ "said": 0.95182,
+ "right": 0.861,
+ "wrong": 139,
+ "wrong_and_sure": 51,
+ "chart": [
+  {
+   "bucket": "0 to 84",
+   "n": 62,
+   "said": 0.831774193548387,
+   "right": 0.4032258064516129
+  },
+  {
+   "bucket": "85 to 89",
+   "n": 100,
+   "said": 0.8614,
+   "right": 0.49
+  },
+  {
+   "bucket": "90 to 94",
+   "n": 144,
+   "said": 0.9253472222222223,
+   "right": 0.8333333333333334
+  },
+  {
+   "bucket": "95 to 100",
+   "n": 694,
+   "said": 0.9810662824207493,
+   "right": 0.9610951008645533
+  }
+ ],
+ "line": 95,
+ "none": {
+  "line": 0,
+  "sent": 500,
+  "wrong_sent": 72,
+  "right": 0.856,
+  "handed_over": 0,
+  "handed_over_but_right": 0
+ },
+ "guess": {
+  "line": 90,
+  "sent": 425,
+  "wrong_sent": 28,
+  "right": 0.9341176470588235,
+  "handed_over": 75,
+  "handed_over_but_right": 31
+ },
+ "drawn": {
+  "line": 95,
+  "sent": 356,
+  "wrong_sent": 14,
+  "right": 0.9606741573033708,
+  "handed_over": 144,
+  "handed_over_but_right": 86
+ },
+ "many": {
+  "runs": 100,
+  "no_line": 3,
+  "hit_target": 75,
+  "avg_none": 0.8637319587628866,
+  "avg_drawn": 0.9589267869806609,
+  "worst_drawn": 0.9257142857142857,
+  "avg_sent": 334.83505154639175
+ }
+}

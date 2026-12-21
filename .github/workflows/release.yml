@@ -1,0 +1,30 @@
+# Publishing a GitHub release builds the package and sends it to PyPI.
+# PyPI trusts this workflow by name, so there is no password or token to store or leak.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The tests pass and the tag matches the version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python -m unittest discover -s tests
+          grep -q "^version = \"${TAG#v}\"" pyproject.toml
+      - run: python -m pip install build && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1

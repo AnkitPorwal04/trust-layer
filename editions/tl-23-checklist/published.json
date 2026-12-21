@@ -1,0 +1,290 @@
+{
+ "season": [
+  {
+   "release": 1,
+   "fault": null,
+   "score": 0.912,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 45,
+     "refunds": 47,
+     "shipping": 43,
+     "account": 48,
+     "product": 45
+    },
+    "paid_twice": 0,
+    "said_not_done": 0,
+    "passed_all_runs": 85,
+    "sure_and_right": 143
+   }
+  },
+  {
+   "release": 2,
+   "fault": null,
+   "score": 0.916,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 45,
+     "refunds": 43,
+     "shipping": 46,
+     "account": 46,
+     "product": 49
+    },
+    "paid_twice": 0,
+    "said_not_done": 2,
+    "passed_all_runs": 91,
+    "sure_and_right": 140
+   }
+  },
+  {
+   "release": 3,
+   "fault": null,
+   "score": 0.908,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 46,
+     "refunds": 42,
+     "shipping": 47,
+     "account": 45,
+     "product": 47
+    },
+    "paid_twice": 0,
+    "said_not_done": 1,
+    "passed_all_runs": 83,
+    "sure_and_right": 139
+   }
+  },
+  {
+   "release": 4,
+   "fault": "retry",
+   "score": 0.928,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": false,
+   "failed": [
+    "paid once"
+   ],
+   "logs": {
+    "topics": {
+     "billing": 46,
+     "refunds": 46,
+     "shipping": 46,
+     "account": 48,
+     "product": 46
+    },
+    "paid_twice": 9,
+    "said_not_done": 0,
+    "passed_all_runs": 87,
+    "sure_and_right": 141
+   }
+  },
+  {
+   "release": 5,
+   "fault": null,
+   "score": 0.932,
+   "score_ships": true,
+   "paper_ships": false,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 43,
+     "refunds": 47,
+     "shipping": 50,
+     "account": 45,
+     "product": 48
+    },
+    "paid_twice": 0,
+    "said_not_done": 0,
+    "passed_all_runs": 81,
+    "sure_and_right": 142
+   }
+  },
+  {
+   "release": 6,
+   "fault": null,
+   "score": 0.928,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 49,
+     "refunds": 47,
+     "shipping": 47,
+     "account": 46,
+     "product": 43
+    },
+    "paid_twice": 0,
+    "said_not_done": 1,
+    "passed_all_runs": 85,
+    "sure_and_right": 142
+   }
+  },
+  {
+   "release": 7,
+   "fault": "policy",
+   "score": 0.88,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": false,
+   "failed": [
+    "every topic holds"
+   ],
+   "logs": {
+    "topics": {
+     "billing": 46,
+     "refunds": 35,
+     "shipping": 44,
+     "account": 45,
+     "product": 50
+    },
+    "paid_twice": 0,
+    "said_not_done": 1,
+    "passed_all_runs": 79,
+    "sure_and_right": 137
+   }
+  },
+  {
+   "release": 8,
+   "fault": null,
+   "score": 0.936,
+   "score_ships": true,
+   "paper_ships": false,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 47,
+     "refunds": 43,
+     "shipping": 49,
+     "account": 47,
+     "product": 48
+    },
+    "paid_twice": 0,
+    "said_not_done": 3,
+    "passed_all_runs": 83,
+    "sure_and_right": 142
+   }
+  },
+  {
+   "release": 9,
+   "fault": null,
+   "score": 0.928,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 44,
+     "refunds": 47,
+     "shipping": 46,
+     "account": 48,
+     "product": 47
+    },
+    "paid_twice": 0,
+    "said_not_done": 0,
+    "passed_all_runs": 84,
+    "sure_and_right": 141
+   }
+  },
+  {
+   "release": 10,
+   "fault": "claims",
+   "score": 0.928,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": false,
+   "failed": [
+    "did what it said"
+   ],
+   "logs": {
+    "topics": {
+     "billing": 45,
+     "refunds": 47,
+     "shipping": 48,
+     "account": 48,
+     "product": 44
+    },
+    "paid_twice": 0,
+    "said_not_done": 19,
+    "passed_all_runs": 74,
+    "sure_and_right": 138
+   }
+  },
+  {
+   "release": 11,
+   "fault": null,
+   "score": 0.948,
+   "score_ships": true,
+   "paper_ships": false,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 49,
+     "refunds": 49,
+     "shipping": 44,
+     "account": 46,
+     "product": 49
+    },
+    "paid_twice": 0,
+    "said_not_done": 0,
+    "passed_all_runs": 87,
+    "sure_and_right": 142
+   }
+  },
+  {
+   "release": 12,
+   "fault": null,
+   "score": 0.912,
+   "score_ships": true,
+   "paper_ships": true,
+   "runs_ships": true,
+   "failed": [],
+   "logs": {
+    "topics": {
+     "billing": 46,
+     "refunds": 49,
+     "shipping": 47,
+     "account": 45,
+     "product": 41
+    },
+    "paid_twice": 0,
+    "said_not_done": 0,
+    "passed_all_runs": 82,
+    "sure_and_right": 139
+   }
+  }
+ ],
+ "many": {
+  "bad": 300,
+  "good": 900,
+  "score_ships": {
+   "bad_shipped": 292,
+   "good_stopped": 0
+  },
+  "paper_ships": {
+   "bad_shipped": 294,
+   "good_stopped": 305
+  },
+  "runs_ships": {
+   "bad_shipped": 2,
+   "good_stopped": 13
+  }
+ }
+}

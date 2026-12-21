@@ -1,0 +1,99 @@
+{
+ "team": {
+  "right": 150,
+  "paid_twice": 22,
+  "overpaid": 5096,
+  "short": 205,
+  "calls_per_ticket": 3.115,
+  "intake_eval": 0.995,
+  "policy_eval": 0.945,
+  "payout_eval": 0.9910313901345291,
+  "bounced": 0
+ },
+ "team + contract": {
+  "right": 166,
+  "paid_twice": 22,
+  "overpaid": 4478,
+  "short": 205,
+  "calls_per_ticket": 3.36,
+  "intake_eval": 0.995,
+  "policy_eval": 0.945,
+  "payout_eval": 0.9910313901345291,
+  "bounced": 49
+ },
+ "team + contract + key": {
+  "right": 188,
+  "paid_twice": 0,
+  "overpaid": 25,
+  "short": 205,
+  "calls_per_ticket": 3.36,
+  "intake_eval": 0.995,
+  "policy_eval": 0.945,
+  "payout_eval": 0.995,
+  "bounced": 49
+ },
+ "one agent": {
+  "right": 167,
+  "paid_twice": 22,
+  "overpaid": 4458,
+  "short": 205,
+  "calls_per_ticket": 1.115
+ },
+ "one agent + key": {
+  "right": 187,
+  "paid_twice": 0,
+  "overpaid": 15,
+  "short": 210,
+  "calls_per_ticket": 1.115
+ },
+ "why the team failed": {
+  "failed": 50,
+  "paid_twice": 22,
+  "note_missing_a_field": 28,
+  "both": 8,
+  "neither": 8,
+  "passed_every_agent_eval": 38,
+  "every_agent_eval_passed": 187
+ },
+ "tickets": {
+  "count": 200,
+  "owed": 38900,
+  "with_earlier_refund": 89,
+  "store_credit": 61
+ },
+ "100 seeds": {
+  "team": {
+   "mean": 151.31,
+   "p5": 141,
+   "p95": 161
+  },
+  "team + contract": {
+   "mean": 164.78,
+   "p5": 155,
+   "p95": 172
+  },
+  "team + contract + key": {
+   "mean": 188.22,
+   "p5": 183,
+   "p95": 194
+  },
+  "one agent": {
+   "mean": 159.31,
+   "p5": 150,
+   "p95": 168
+  },
+  "one agent + key": {
+   "mean": 181.8,
+   "p5": 174,
+   "p95": 189
+  },
+  "fixed team minus one agent + key": {
+   "mean": 6.42,
+   "p5": 0,
+   "p95": 14,
+   "team_ahead": 91,
+   "tied": 5,
+   "behind": 4
+  }
+ }
+}

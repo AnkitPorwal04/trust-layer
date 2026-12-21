@@ -41,3 +41,15 @@ write("labels_rubric_judge.csv", ["id", "human", "judge"], [[r["id"], r["human"]
 replay = [r for r in read(ED / "tl-18-effects" / "results.csv") if r["agent"] == "replay"]
 write("effects.csv", ["task", "text_pass", "effect_pass"],
       [[r["ticket"], r["text_pass"], r["effect_pass"]] for r in replay])
+
+# Edition 20: one row per refund ticket for the plain team, with the one agent baseline beside it.
+team = read(ED / "tl-20-team" / "tickets.csv")
+write("team.csv", list(team[0]), [list(r.values()) for r in team])
+
+# Edition 21: 250 questions a week for 10 weeks.
+scores = read(ED / "tl-21-drift" / "scores.csv")
+write("scores.csv", list(scores[0]), [list(r.values()) for r in scores])
+
+# Edition 22: how sure the agent said it was, and whether it was right.
+answers = read(ED / "tl-22-sure" / "answers.csv")
+write("answers.csv", list(answers[0]), [list(r.values()) for r in answers])

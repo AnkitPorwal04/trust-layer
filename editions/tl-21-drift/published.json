@@ -1,0 +1,197 @@
+{
+ "living": [
+  {
+   "week": 1,
+   "questions": 250,
+   "score": 0.928,
+   "deleted_refunds": 0,
+   "deleted_other": 0
+  },
+  {
+   "week": 2,
+   "questions": 250,
+   "score": 0.936,
+   "deleted_refunds": 0,
+   "deleted_other": 0
+  },
+  {
+   "week": 3,
+   "questions": 247,
+   "score": 0.9230769230769231,
+   "deleted_refunds": 0,
+   "deleted_other": 3
+  },
+  {
+   "week": 4,
+   "questions": 247,
+   "score": 0.9068825910931174,
+   "deleted_refunds": 0,
+   "deleted_other": 3
+  },
+  {
+   "week": 5,
+   "questions": 246,
+   "score": 0.9065040650406504,
+   "deleted_refunds": 1,
+   "deleted_other": 3
+  },
+  {
+   "week": 6,
+   "questions": 241,
+   "score": 0.921161825726141,
+   "deleted_refunds": 4,
+   "deleted_other": 5
+  },
+  {
+   "week": 7,
+   "questions": 239,
+   "score": 0.8828451882845189,
+   "deleted_refunds": 5,
+   "deleted_other": 6
+  },
+  {
+   "week": 8,
+   "questions": 230,
+   "score": 0.9130434782608695,
+   "deleted_refunds": 11,
+   "deleted_other": 9
+  },
+  {
+   "week": 9,
+   "questions": 227,
+   "score": 0.8898678414096917,
+   "deleted_refunds": 13,
+   "deleted_other": 10
+  },
+  {
+   "week": 10,
+   "questions": 223,
+   "score": 0.9282511210762332,
+   "deleted_refunds": 17,
+   "deleted_other": 10
+  }
+ ],
+ "frozen_average": [
+  0.928,
+  0.936,
+  0.924,
+  0.908,
+  0.908,
+  0.908,
+  0.868,
+  0.88,
+  0.856,
+  0.876
+ ],
+ "topics": {
+  "billing": [
+   0.92,
+   0.94,
+   0.9,
+   0.9,
+   0.92,
+   0.86,
+   0.9,
+   0.86,
+   0.86,
+   0.94
+  ],
+  "refunds": [
+   0.94,
+   0.98,
+   0.98,
+   0.88,
+   0.9,
+   0.76,
+   0.66,
+   0.72,
+   0.6,
+   0.52
+  ],
+  "shipping": [
+   0.94,
+   0.92,
+   0.94,
+   0.92,
+   0.86,
+   0.98,
+   0.9,
+   0.92,
+   0.92,
+   0.94
+  ],
+  "account": [
+   0.92,
+   0.92,
+   0.94,
+   0.88,
+   0.94,
+   0.98,
+   0.9,
+   0.92,
+   0.94,
+   0.98
+  ],
+  "product": [
+   0.92,
+   0.92,
+   0.86,
+   0.96,
+   0.92,
+   0.96,
+   0.98,
+   0.98,
+   0.96,
+   1.0
+  ]
+ },
+ "flags": {
+  "billing": {
+   "first": null,
+   "direction": null,
+   "fired": {
+    "1-3s": null,
+    "2-2s": null,
+    "4-1s": null
+   }
+  },
+  "refunds": {
+   "first": 4,
+   "direction": "down",
+   "fired": {
+    "1-3s": 4,
+    "2-2s": 5,
+    "4-1s": 7
+   }
+  },
+  "shipping": {
+   "first": null,
+   "direction": null,
+   "fired": {
+    "1-3s": null,
+    "2-2s": null,
+    "4-1s": null
+   }
+  },
+  "account": {
+   "first": null,
+   "direction": null,
+   "fired": {
+    "1-3s": null,
+    "2-2s": null,
+    "4-1s": null
+   }
+  },
+  "product": {
+   "first": 9,
+   "direction": "up",
+   "fired": {
+    "1-3s": null,
+    "2-2s": null,
+    "4-1s": 9
+   }
+  }
+ },
+ "dashboard_alert_week": null,
+ "refunds_broken_by_week_10": 21
+}

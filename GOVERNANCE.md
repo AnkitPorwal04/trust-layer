@@ -19,7 +19,7 @@ Anyone may propose a change. The maintainer reviews and merges. Automated checks
 
 ## What stays true
 
-- Standard library only. No dependencies, no install step, no network.
+- Standard library only. No dependencies, no network.
 - One check answers one question. Every number is locked by a test.
 - Edition folders are frozen once their article is published.
 - Breaking changes to `check.py`'s output or flags wait for a new minor version and are noted in the release.
