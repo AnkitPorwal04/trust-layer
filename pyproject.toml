@@ -1,41 +1,38 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "trustlayer-evals"
 version = "0.4.0"
-description = "Runnable checks for agent reliability on the logs you already have: repeat runs, judge agreement, real effects, agent teams, drift and confidence. No dependencies, no network."
-readme = "README.md"
+description = "Is your agent safe to release? Checks the logs you already have and gives a clear ship or stop. No dependencies, no network."
+readme = "PYPI.md"
 license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 authors = [{ name = "Anup Sahoo" }]
 dependencies = []
-keywords = ["agents", "evals", "llm-evaluation", "reliability", "pass-k", "release-gate", "multi-agent"]
+keywords = ["agents", "evals", "agent-evaluation", "llm-evaluation", "reliability", "multi-agent", "testing", "ci", "drift", "calibration", "pass-k"]
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "Environment :: Console",
-    "Intended Audience :: Developers",
-    "Intended Audience :: Science/Research",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
-    "Topic :: Software Development :: Quality Assurance",
-    "Topic :: Software Development :: Testing",
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
 ]
 
 [project.urls]
 Homepage = "https://github.com/anupsahoo/trust-layer"
-Source = "https://github.com/anupsahoo/trust-layer"
+Newsletter = "https://www.linkedin.com/newsletters/the-trust-layer-7470785250013388800/"
+"Try it in your browser" = "https://anupsahoo.github.io/trust-layer"
 Issues = "https://github.com/anupsahoo/trust-layer/issues"
 Changelog = "https://github.com/anupsahoo/trust-layer/releases"
-Blog = "https://anupsahoo.github.io"
-Newsletter = "https://www.linkedin.com/newsletters/the-trust-layer-7470785250013388800/"
 
 [project.scripts]
 trustlayer-evals = "trustlayer_evals:main"
