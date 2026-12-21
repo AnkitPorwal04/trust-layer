@@ -1,6 +1,7 @@
 # The Trust Layer
 
 [![CI](https://github.com/anupsahoo/trust-layer/actions/workflows/ci.yml/badge.svg)](https://github.com/anupsahoo/trust-layer/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/trustlayer-evals.svg?color=14213d)](https://pypi.org/project/trustlayer-evals/)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-14213d.svg)](https://github.com/anupsahoo/trust-layer/blob/main/LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-fca311.svg)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-14213d.svg)
@@ -9,14 +10,28 @@
 
 Runnable checks for agent reliability. Every number in every edition of [The Trust Layer](https://www.linkedin.com/newsletters/the-trust-layer-7470785250013388800/) comes out of a script in this repo, and the same checks run on your own agent's logs.
 
-![python3 check.py passk samples/runs.csv](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_passk.svg)
-
-## Check your own agent
+## Try it in one minute
 
 ```bash
 pip install trustlayer-evals
-trustlayer-evals passk runs.csv
+
+# 1. the team check on sample data built into the tool, no files needed
+trustlayer-evals demo
+
+# 2. an example team.csv to fill in, with every column explained
+trustlayer-evals init team
+
+# 3. your result, plus one page to share
+trustlayer-evals team team.csv --report team.html
 ```
+
+![trustlayer-evals demo](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_demo.svg)
+
+The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check.
+
+## Check your own agent
+
+`trustlayer-evals init <check>` writes an example file for any check below, explains each column in plain words, and prints the command to run next. It never overwrites a file you already have.
 
 Or clone it and try the samples first:
 
@@ -42,6 +57,8 @@ Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail
 
 ### What each one prints
 
+![python3 check.py passk samples/runs.csv](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_passk.svg)
+
 **passk** counts the same runs three ways. pass@1 is the chance one run works. pass@k is the chance at least one of k runs works. pass^k is the chance all k runs work, which is what a customer who comes back feels. `--k 5` changes k, `--bar 0.80` changes the release bar. Add a `group` column, for example the number of tools a task needs, and it prints one line per group before the total.
 
 **judge** prints the table of human against judge, the agreement, the agreement luck alone would give, and Cohen's kappa. A judge that says "good" to everything can agree with the human 80% of the time and still have a kappa of 0.00:
@@ -57,6 +74,12 @@ Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail
 **calibrate** groups answers by how sure the agent said it was. A group under 30 answers is shown but not judged.
 
 **gate** runs your whole list. A check that cannot run counts as a fail, because a missing log is never a pass.
+
+### Share the result
+
+Add `--report result.html` to any check, or to `gate`, and it also saves one page: the check, the file, the date, the version, the bar it used, the verdict and the full output. It works offline, reads well on a phone, prints on one page, and loads nothing from outside. What the check prints and its exit code stay the same.
+
+![The page --report saves for the team check](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/report_team.png)
 
 ### Block a release in CI
 

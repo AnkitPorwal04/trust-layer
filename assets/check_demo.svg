@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="838" height="485" viewBox="0 0 838 485" role="img" aria-label="trustlayer-evals demo">
+<rect width="100%" height="100%" rx="10" fill="#14213d"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+<text x="22" y="37" fill="#fca311" xml:space="preserve">$ trustlayer-evals demo</text>
+<text x="22" y="58" fill="#e5e5e5" xml:space="preserve">Sample data built into the tool, not your agent: 40 made-up tasks handled by a team of agents.</text>
+<text x="22" y="79" fill="#e5e5e5" xml:space="preserve">This is the real team check, the same one that runs on your own log:</text>
+<text x="22" y="100" fill="#e5e5e5" xml:space="preserve"></text>
+<text x="22" y="121" fill="#e5e5e5" xml:space="preserve">40 tasks</text>
+<text x="22" y="142" fill="#e5e5e5" xml:space="preserve">every agent eval passed:   35 of 40   87.5%</text>
+<text x="22" y="163" fill="#e5e5e5" xml:space="preserve">right for the customer:    29 of 40   72.5%</text>
+<text x="22" y="184" fill="#e5e5e5" xml:space="preserve">wrong, though every agent eval passed: 8 of 11</text>
+<text x="22" y="205" fill="#e5e5e5" xml:space="preserve">what the 11 wrong tasks had (a task can have both):</text>
+<text x="22" y="226" fill="#e5e5e5" xml:space="preserve">  the action ran more than once          5</text>
+<text x="22" y="247" fill="#e5e5e5" xml:space="preserve">  a handoff note was missing a field     5</text>
+<text x="22" y="268" fill="#e5e5e5" xml:space="preserve">  both                                   2</text>
+<text x="22" y="289" fill="#e5e5e5" xml:space="preserve">  neither                                3</text>
+<text x="22" y="310" fill="#e5e5e5" xml:space="preserve">baseline on the same tasks: 31 of 40   77.5%   team right minus baseline right: -2</text>
+<text x="22" y="331" fill="#e5e5e5" xml:space="preserve">bar: right for the customer at least 90%   verdict: DO NOT SHIP</text>
+<text x="22" y="352" fill="#e5e5e5" xml:space="preserve"></text>
+<text x="22" y="373" fill="#e5e5e5" xml:space="preserve">Every agent&#x27;s own test can pass while the customer still gets the wrong result.</text>
+<text x="22" y="394" fill="#e5e5e5" xml:space="preserve">Next, make an example file in this folder and put your own log in it:</text>
+<text x="22" y="415" fill="#e5e5e5" xml:space="preserve">  trustlayer-evals init team</text>
+<text x="22" y="436" fill="#e5e5e5" xml:space="preserve"></text>
+<text x="22" y="457" fill="#9aa5b8" xml:space="preserve">exit code 0  |  commit 816a82b  |  Python 3.11.15  |  2026-12-21 18:57 UTC</text>
+</g>
+</svg>

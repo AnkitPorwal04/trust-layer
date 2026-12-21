@@ -11,10 +11,30 @@ license = "Apache-2.0"
 requires-python = ">=3.10"
 authors = [{ name = "Anup Sahoo" }]
 dependencies = []
-keywords = ["agents", "evals", "llm-evaluation", "reliability", "pass-k"]
+keywords = ["agents", "evals", "llm-evaluation", "reliability", "pass-k", "release-gate", "multi-agent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
 
 [project.urls]
 Homepage = "https://github.com/anupsahoo/trust-layer"
+Source = "https://github.com/anupsahoo/trust-layer"
+Issues = "https://github.com/anupsahoo/trust-layer/issues"
+Changelog = "https://github.com/anupsahoo/trust-layer/releases"
+Blog = "https://anupsahoo.github.io"
 Newsletter = "https://www.linkedin.com/newsletters/the-trust-layer-7470785250013388800/"
 
 [project.scripts]
