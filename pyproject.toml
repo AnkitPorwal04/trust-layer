@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trustlayer-evals"
-version = "0.3.0"
+version = "0.4.0"
 description = "Runnable checks for agent reliability on the logs you already have: repeat runs, judge agreement, real effects, agent teams, drift and confidence. No dependencies, no network."
 readme = "README.md"
 license = "Apache-2.0"

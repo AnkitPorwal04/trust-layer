@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -179,6 +180,121 @@ class Gate(unittest.TestCase):
             code, out, _ = run("gate", str(p))
             self.assertEqual(code, 1)
             self.assertIn("DID NOT RUN  gone", out)
+
+
+@contextlib.contextmanager
+def inside(folder: str):
+    """Run in another folder, the way a user runs init in their own project."""
+    here = os.getcwd()
+    os.chdir(folder)
+    try:
+        yield
+    finally:
+        os.chdir(here)
+
+
+class Start(unittest.TestCase):
+    def test_welcome_and_version(self):
+        code, out, _ = run()
+        self.assertEqual(code, 0)
+        self.assertTrue(out.rstrip().endswith("Start here: trustlayer-evals demo"))
+        for name, _ in check.QUESTIONS:
+            self.assertIn(f"  {name} ", out)
+        with self.assertRaises(SystemExit) as stop, contextlib.redirect_stdout(io.StringIO()) as out:
+            check.main(["--version"])
+        self.assertEqual(stop.exception.code, 0)
+        self.assertEqual(out.getvalue().strip(), f"trustlayer-evals {check.__version__}")
+
+    def test_one_version_everywhere(self):
+        self.assertIn(f'version = "{check.__version__}"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertIn(f'VERSION = "{check.__version__}"', (ROOT / "telemetry.py").read_text(encoding="utf-8"))
+
+    def test_demo_runs_anywhere(self):
+        with tempfile.TemporaryDirectory() as d, inside(d):
+            code, out, err = run("demo")
+            self.assertEqual(os.listdir(d), [])
+        lines = out.strip().split("\n")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("not your agent", lines[0])
+        self.assertEqual(lines[-1].strip(), "trustlayer-evals init team")
+        self.assertIn("40 tasks", out)
+        self.assertIn("wrong, though every agent eval passed: 8 of 11", out)
+        self.assertIn("verdict: DO NOT SHIP", out)
+
+
+class Init(unittest.TestCase):
+    def test_every_example_is_read_by_its_check(self):
+        with tempfile.TemporaryDirectory() as d, inside(d):
+            for name, (file, *_, nxt) in check.EXAMPLES.items():
+                code, out, _ = run("init", name)
+                self.assertEqual(code, 0, name)
+                self.assertTrue(Path(file).exists())
+                self.assertIn(nxt, out)
+            for name, (file, *_) in check.EXAMPLES.items():
+                if name != "gate":
+                    self.assertEqual(run(name, file)[0], 0, name)
+            code, out, _ = run("gate", "release.json")
+            self.assertEqual(code, 1)          # the tiny examples miss the bar, but both items run
+            self.assertNotIn("DID NOT RUN", out)
+
+    def test_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as d, inside(d):
+            Path("team.csv").write_text("mine\n", encoding="utf-8")
+            code, _, err = run("init", "team")
+            self.assertEqual(code, 2)
+            self.assertIn("already exists", err)
+            self.assertEqual(Path("team.csv").read_text(encoding="utf-8"), "mine\n")
+
+    def test_errors_name_the_tool_and_point_to_init(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "team.csv"
+            p.write_text("task,passed\nA,1\n", encoding="utf-8")
+            code, _, err = run("team", str(p))
+            self.assertEqual(code, 2)
+            self.assertTrue(all(line.startswith("trustlayer-evals: ") for line in err.strip().split("\n")))
+            self.assertNotIn("check.py:", err)
+            self.assertIn("trustlayer-evals init team", err)
+
+
+class Report(unittest.TestCase):
+    def test_report_keeps_output_and_exit_code(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = Path(d) / "team.html"
+            plain = run("team", str(S / "team.csv"), "--gate")
+            code, out, err = run("team", str(S / "team.csv"), "--gate", "--report", str(page))
+            self.assertEqual((code, out), plain[:2])
+            self.assertIn("report saved", err)
+            text = page.read_text(encoding="utf-8")
+        for part in ("The team check", "team.csv", check.__version__, "right for the customer at least 90%",
+                     'class="verdict bad"', "DO NOT SHIP", "187 of 200"):
+            self.assertIn(part, text)
+        self.assertNotIn(str(S), text)                    # the file name, not its folder
+        self.assertNotRegex(text, r"(src|href)=|<script|@import|url\(")
+
+    def test_every_check_and_gate_write_a_page(self):
+        cases = {"passk": "runs.csv", "judge": "labels_rubric_judge.csv", "effects": "effects.csv",
+                 "drift": "scores.csv", "calibrate": "answers.csv"}
+        with tempfile.TemporaryDirectory() as d:
+            for name, file in cases.items():
+                page = Path(d) / f"{name}.html"
+                self.assertEqual(run(name, str(S / file), "--report", str(page))[0], 0)
+                self.assertIn(f"The {name} check", page.read_text(encoding="utf-8"))
+            listing = Path(d) / "list.json"
+            listing.write_text(json.dumps([{"item": "judge", "run": ["judge", str(S / "labels_rubric_judge.csv")]}]),
+                               encoding="utf-8")
+            self.assertEqual(run("gate", str(listing), "--report", str(Path(d) / "gate.html"))[0], 0)
+            self.assertIn('class="verdict ok"', (Path(d) / "gate.html").read_text(encoding="utf-8"))
+
+    def test_text_is_escaped(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x&y.csv"
+            p.write_text("id,human,judge\n1,<i>good</i>,<i>good</i>\n2,bad,bad\n", encoding="utf-8")
+            page = Path(d) / "r.html"
+            run("judge", str(p), "--report", str(page))
+            text = page.read_text(encoding="utf-8")
+        self.assertNotIn("<i>", text)
+        self.assertIn("&lt;i&gt;", text)
+        self.assertIn("x&amp;y.csv", text)
 
 
 if __name__ == "__main__":
