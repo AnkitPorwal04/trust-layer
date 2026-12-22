@@ -6,7 +6,7 @@ Thank you for looking. Three kinds of help are welcome.
 
 Open an issue with the command you ran, the output, your operating system and `python3 --version`. Every number in an edition is meant to come out the same on every machine, so this is always a bug.
 
-## A new check or a fix to `trustlayer_evals.py`
+## A new check or a fix to `trustlayer_evals/`
 
 1. Standard library only. No install step, no API key.
 2. Python 3.10 or newer, on Windows, Mac and Linux.
@@ -35,7 +35,7 @@ Nothing reaches `main` without all of these. The gate reads your pull request as
 | file-types | Text files of known types, under 200 KB, no binaries, no links |
 | protected-paths | Workflows, tooling, packaging and the license are changed by the maintainer only |
 | frozen-editions | Edition folders are not touched |
-| tests-with-code | A change to `trustlayer_evals.py` comes with a change to its tests |
+| tests-with-code | A change to `trustlayer_evals/` comes with a change to its tests |
 | no-new-dependencies | No requirements file, no setup script, no lock file |
 | stdlib-only | Every import is in the Python standard library |
 | no-network-no-exec | No sockets, HTTP, subprocess, `eval`, `exec` or file deletion |

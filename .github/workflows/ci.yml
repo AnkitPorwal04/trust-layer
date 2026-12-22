@@ -2,10 +2,13 @@
 # Windows, Mac and Linux, three Python versions, a fresh checkout, standard library only.
 name: CI
 
+# Text-only changes (docs, the journal, images) do not run the 12 jobs below.
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "assets/**", "journal/**", "CITATION.cff"]
   pull_request:
+    paths-ignore: ["**.md", "assets/**", "journal/**", "CITATION.cff"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -47,6 +50,21 @@ jobs:
             a=$(python check.py $args); b=$(python check.py $args)
             [ "$a" = "$b" ] || { echo "not the same twice: $args"; exit 1; }
           done
+      - name: The installed package has every module, and reads a trace
+        shell: bash
+        run: |
+          python -m pip install --quiet .
+          cd "$RUNNER_TEMP"
+          python -c "import sys; sys.path.insert(0, sys.argv[1]); import scenarios; scenarios.write_case(scenarios.cases(1)[2], '.')" "$GITHUB_WORKSPACE/bench"
+          trustlayer-evals trace validate trace.jsonl
+          a=$(trustlayer-evals team trace.jsonl); b=$(trustlayer-evals team trace.jsonl)
+          [ "$a" = "$b" ] || { echo "team on a trace: not the same twice"; exit 1; }
+          trustlayer-evals adapt jsonl trace.jsonl --out again.jsonl && trustlayer-evals trace validate again.jsonl
+      - name: The benchmark harness runs end to end, with no wrapper errors
+        shell: bash
+        run: |
+          python bench/harness.py --seeds 2 --out "$RUNNER_TEMP/bench"
+          python -c "import json, glob, sys; r = json.load(open(glob.glob(sys.argv[1] + '/*.json')[0])); assert not [c for c in r['cases'] if c['result'] == 'error'], 'wrapper error'" "$RUNNER_TEMP/bench"
       - name: The gate's own code parses
         run: python -c "import ast, pathlib; ast.parse(pathlib.Path('.github/gate/gate.py').read_text(encoding='utf-8'))"
 

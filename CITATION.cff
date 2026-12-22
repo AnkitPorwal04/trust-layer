@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this tool, its trace format or its benchmark, please cite it as below."
+title: "The Trust Layer: release checks for AI agents, from the logs you already have"
+type: software
+authors:
+  - family-names: Sahoo
+    given-names: Anup
+repository-code: "https://github.com/anupsahoo/trust-layer"
+url: "https://anupsahoo.github.io/trust-layer/"
+license: Apache-2.0
+version: 0.4.0
+date-released: "2026-12-22"
+keywords:
+  - AI agents
+  - evaluation
+  - release gate
+  - pass^k
+  - multi-agent systems

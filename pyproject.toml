@@ -37,5 +37,5 @@ Changelog = "https://github.com/anupsahoo/trust-layer/releases"
 [project.scripts]
 trustlayer-evals = "trustlayer_evals:main"
 
-[tool.setuptools]
-py-modules = ["trustlayer_evals"]
+[tool.setuptools.packages.find]
+include = ["trustlayer_evals*"]

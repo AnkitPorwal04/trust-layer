@@ -27,7 +27,7 @@ trustlayer-evals team team.csv --report team.html
 
 ![trustlayer-evals demo](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_demo.svg)
 
-The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check.
+The demo is sample data, not your agent. It shows the trap the `team` check catches: every agent's own test passed, and the customer still got the wrong result. Type `trustlayer-evals` on its own to see every check, and `trustlayer-evals --version` to see which version you have.
 
 ## Check your own agent
 
@@ -80,6 +80,26 @@ Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail
 Add `--report result.html` to any check, or to `gate`, and it also saves one page: the check, the file, the date, the version, the bar it used, the verdict and the full output. It works offline, reads well on a phone, prints on one page, and loads nothing from outside. What the check prints and its exit code stay the same.
 
 ![The page --report saves for the team check](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/report_team.png)
+
+### Read a trace instead of a CSV
+
+`passk`, `effects` and `team` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.
+
+```bash
+trustlayer-evals trace validate run.jsonl   # broken lines by number, and which checks it can feed
+trustlayer-evals team run.jsonl
+```
+
+Already have logs? `adapt` writes a trace from them and never overwrites a file.
+
+```bash
+# OpenTelemetry spans from a collector's file exporter. Tool calls become actions;
+# --final-tool marks the ones a customer would feel twice. Spans can also carry trustlayer.* attributes.
+trustlayer-evals adapt otel export.json --out run.jsonl --final-tool issue_refund
+
+# any JSON-lines log: --map renames keys, --type sets the event type
+trustlayer-evals adapt jsonl log.jsonl --out run.jsonl --map case_id=task --map ok=passed --type outcome
+```
 
 ### Block a release in CI
 

@@ -1,0 +1,45 @@
+{
+ "title": "The Trust Layer Journal, Volume 1",
+ "chapters": [
+  {
+   "edition": 16,
+   "folder": "tl-16-tool-attack",
+   "file": "16-tool-attack.md"
+  },
+  {
+   "edition": 17,
+   "folder": "tl-17-judge",
+   "file": "17-judge.md"
+  },
+  {
+   "edition": 18,
+   "folder": "tl-18-effects",
+   "file": "18-effects.md"
+  },
+  {
+   "edition": 19,
+   "folder": "tl-19-pass-k",
+   "file": "19-pass-k.md"
+  },
+  {
+   "edition": 20,
+   "folder": "tl-20-team",
+   "file": "20-team.md"
+  },
+  {
+   "edition": 21,
+   "folder": "tl-21-drift",
+   "file": "21-drift.md"
+  },
+  {
+   "edition": 22,
+   "folder": "tl-22-sure",
+   "file": "22-sure.md"
+  },
+  {
+   "edition": 23,
+   "folder": "tl-23-checklist",
+   "file": "23-checklist.md"
+  }
+ ]
+}
