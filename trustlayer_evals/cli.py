@@ -37,6 +37,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("judge", help="agreement and Cohen's kappa. CSV columns: human, judge")
     p.add_argument("csv")
     p.add_argument("--bar", type=float, default=0.70, help="kappa the judge must reach (default 0.70)")
+    p.add_argument("--interval", action="store_true", help="also print a seeded 95%% bootstrap interval for kappa")
+    p.add_argument("--seed", type=int, default=17, help="seed for --interval (default 17, as in edition 17)")
     p.set_defaults(run=cmd_judge)
 
     p = sub.add_parser("effects", help="said it against did it. CSV columns: task, text_pass, effect_pass")

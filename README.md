@@ -65,6 +65,8 @@ Extra columns are ignored. Pass columns take 1 or 0, true or false, pass or fail
 
 ![python3 check.py judge samples/labels_tone_judge.csv](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/check_judge.svg)
 
+Add `--interval` to also see how much kappa could move if the labelled items were drawn again: a 95% percentile bootstrap interval from 2,000 resamples of whole items, as in edition 17. Resamples where kappa is undefined are skipped. It is seeded, so it prints the same on every machine; `--seed 17` is the default. The bar and `--gate` still use kappa itself. On the rubric sample the line reads `kappa 0.93   95% interval 0.72 to 1.00`.
+
 **effects** counts the tasks where the reply looked right and the system of record says nothing happened.
 
 **team** shows how many wrong results passed every agent's own test, and whether they had a repeated action or a gap in a handoff.
