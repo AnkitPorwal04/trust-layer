@@ -94,7 +94,7 @@ Or use it as a GitHub Action, with nothing to copy into your repo. The result is
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: anupsahoo/trust-layer@v0.3.0
+- uses: anupsahoo/trust-layer@v0.4.0
   with:
     check: passk        # or any check above, or gate with a JSON list
     file: runs.csv
