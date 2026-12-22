@@ -73,8 +73,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("demo", help="the team check on a sample built into the tool. Needs no files")
     p.set_defaults(run=cmd_demo)
 
-    p = sub.add_parser("init", help="write an example file for a check, to fill in with your own log")
-    p.add_argument("example", metavar="check", choices=list(EXAMPLES), help=", ".join(EXAMPLES))
+    p = sub.add_parser("init", help="write an example file for a check, or print example trace JSONL")
+    examples = [*EXAMPLES, "trace"]
+    p.add_argument("example", metavar="check", choices=examples, help=", ".join(examples))
     p.set_defaults(run=cmd_init)
 
     p = sub.add_parser("trace", help="check a trace file (.jsonl) and show which checks it can feed")

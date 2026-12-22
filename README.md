@@ -100,6 +100,15 @@ trustlayer-evals trace validate run.jsonl   # broken lines by number, and which 
 trustlayer-evals team run.jsonl
 ```
 
+To start with a small trace rather than a real log, print the built-in example to a file.
+It has two tasks with three runs each, actions and outcomes, so it is ready for `passk`:
+
+```bash
+trustlayer-evals init trace > example.jsonl  # use a new filename; the shell writes the file
+trustlayer-evals trace validate example.jsonl
+trustlayer-evals passk example.jsonl
+```
+
 Already have logs? `adapt` writes a trace from them and never overwrites a file.
 
 ```bash

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_check import S, run
+from test_check import S, inside, run
 
 
 def write_trace(folder: str, name: str, events: list) -> str:
@@ -51,6 +51,29 @@ def team_trace() -> list[dict]:
         out.append({"type": "baseline", "task": t, "passed": r["baseline_pass"] == "1"})
         out.append({"type": "outcome", "task": t, "passed": r["outcome_pass"] == "1"})
     return out
+
+
+class InitTrace(unittest.TestCase):
+    def test_example_prints_valid_trace_for_passk(self):
+        with tempfile.TemporaryDirectory() as d, inside(d):
+            code, out, err = run("init", "trace")
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(list(Path(d).iterdir()), [])
+            events = [json.loads(line) for line in out.splitlines()]
+            self.assertEqual(events[0], {"type": "meta", "format": "trustlayer-trace", "version": 1})
+            outcomes = [(e["task"], e["run"]) for e in events if e["type"] == "outcome"]
+            self.assertEqual(outcomes, [(task, n) for task in ("T001", "T002") for n in range(1, 4)])
+            self.assertTrue(any(e["type"] == "action" for e in events))
+            path = Path("run.jsonl")
+            path.write_text(out, encoding="utf-8")
+            code, validation, err = run("trace", "validate", str(path))
+            self.assertEqual((code, err), (0, ""))
+            self.assertIn("valid trace, version 1", validation)
+            code, result, err = run("passk", str(path), "--json")
+            self.assertEqual((code, err), (0, ""))
+            numbers = json.loads(result)
+            self.assertEqual((numbers["tasks"], numbers["runs"], numbers["pass^3"]), (2, 6, 0.5))
+            self.assertAlmostEqual(numbers["pass@1"], 5 / 6)
 
 
 class SameAsCsv(unittest.TestCase):

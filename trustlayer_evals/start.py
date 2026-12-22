@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -114,7 +115,20 @@ EXAMPLES = {
 }
 
 
+def print_trace_example() -> None:
+    """Print only trace JSONL, ready to redirect to a file."""
+    print(json.dumps({"type": "meta", "format": "trustlayer-trace", "version": 1}))
+    for task, results in (("T001", (True, True, True)), ("T002", (True, False, True))):
+        for run, passed in enumerate(results, start=1):
+            attempt = {"task": task, "run": run}
+            print(json.dumps({"type": "action", **attempt, "name": "check_order", "final": True}))
+            print(json.dumps({"type": "outcome", **attempt, "passed": passed}))
+
+
 def cmd_init(args) -> int:
+    if args.example == "trace":
+        print_trace_example()
+        return 0
     name, text, columns, note, nxt = EXAMPLES[args.example]
     try:
         with open(name, "x", encoding="utf-8", newline="") as f:     # "x" never replaces a file
