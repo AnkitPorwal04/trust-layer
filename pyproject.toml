@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trustlayer-evals"
-version = "0.4.0"
+version = "0.5.0"
 description = "Is your agent safe to release? Checks the logs you already have and gives a clear ship or stop. No dependencies, no network."
 readme = "PYPI.md"
 license = "Apache-2.0"

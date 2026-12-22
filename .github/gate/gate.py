@@ -17,6 +17,7 @@ from pathlib import Path
 
 REPO, PR = os.environ["REPO"], os.environ["PR"]
 OWNER = os.environ.get("ASSOC", "") == "OWNER"
+BOT = os.environ.get("PR_AUTHOR", "") == "dependabot[bot]"
 PR_DIR = Path(os.environ.get("PR_DIR", "pr")).resolve()
 
 MAX_ADDED, MAX_FILES, MAX_BYTES, MAX_LINE = 400, 12, 200_000, 130
@@ -76,9 +77,29 @@ def added_lines(files) -> list[tuple[str, str]]:
             if line.startswith("+") and not line.startswith("+++")]
 
 
+USES = re.compile(r"^\s*(-\s+)?uses:\s*[\w.-]+/[\w./-]+@[\w.-]+\s*(#.*)?$")
+
+
+def action_bump(files) -> bool:
+    """Dependabot moving a GitHub Action to a new version, and nothing else: every changed file is a workflow or
+    action.yml, and every changed line is a `uses: owner/action@version` line. Only then does the bot skip the
+    three checks it cannot meet (a linked issue, owner-only paths, a sign-off). Every other check still runs."""
+    if not BOT or not files:
+        return False
+    for f in files:
+        name = f["filename"]
+        if f["status"] != "modified" or not (name.startswith(".github/workflows/") or name == "action.yml"):
+            return False
+        lines = [line[1:] for line in (f.get("patch") or "").split("\n")
+                 if line[:1] in "+-" and not line.startswith(("+++", "---"))]
+        if not lines or not all(USES.match(line) for line in lines):
+            return False
+    return True
+
+
 # The checks. Each returns a list of problems; an empty list passes. --------------------------
 def linked_issue(files):
-    if OWNER:
+    if OWNER or action_bump(files):
         return []
     body = api(f"repos/{REPO}/pulls/{PR}").get("body") or ""
     numbers = re.findall(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)", body)
@@ -114,7 +135,7 @@ def file_types(files):
 
 
 def protected_paths(files):
-    if OWNER:
+    if OWNER or action_bump(files):
         return []
     return [f"{f['filename']}: only the maintainer changes workflows, tooling, packaging and the license"
             for f in files if f["filename"].startswith(OWNER_ONLY) or f.get("previous_filename", "").startswith(OWNER_ONLY)]
@@ -219,8 +240,9 @@ def commit_messages(files):
 
 def dco_signoff(files):
     """Every commit must carry a Signed-off-by line matching its author (the DCO).
-    This keeps the right to license the project clear as it grows. The maintainer is exempt."""
-    if OWNER:
+    This keeps the right to license the project clear as it grows. The maintainer is exempt, and so is
+    Dependabot when it only moves an action to a new version (a bot cannot certify the DCO)."""
+    if OWNER or action_bump(files):
         return []
     out = []
     for c in api(f"repos/{REPO}/pulls/{PR}/commits"):

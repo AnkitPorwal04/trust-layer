@@ -10,7 +10,8 @@ Open an issue with the command you ran, the output, your operating system and `p
 
 1. Standard library only. No install step, no API key.
 2. Python 3.10 or newer, on Windows, Mac and Linux.
-3. Add a test in `tests/test_check.py`. `python3 -m unittest discover -s tests` must pass.
+3. Add a test in `tests/`, next to the tests for the part you changed (for example `tests/test_trace.py`).
+   `python3 -m unittest discover -s tests` must pass.
 4. Open a pull request that says what the check answers in one sentence.
 
 ## A change to an edition
@@ -52,6 +53,9 @@ Nothing reaches `main` without all of these. The gate reads your pull request as
 
 Workflows on a first pull request wait until the maintainer starts them.
 
+Dependabot's pull requests that only move a GitHub Action to a new version skip linked-issue, protected-paths and
+dco-signoff. Every other check still runs, and the review is still needed.
+
 ## Sign your commits (the DCO)
 
 Commit with `git commit -s`. That adds one line:
@@ -59,6 +63,8 @@ Commit with `git commit -s`. That adds one line:
 ```
 Signed-off-by: Your Name <your@email.com>
 ```
+
+Forgot it? `git rebase --signoff main` adds it to every commit on your branch; then `git push --force-with-lease`.
 
 It means you wrote the change, or have the right to contribute it, under this project's license. The full text is in [.github/dco.txt](.github/dco.txt). This keeps the project's licensing clean so it can grow without anyone's ownership being unclear later.
 

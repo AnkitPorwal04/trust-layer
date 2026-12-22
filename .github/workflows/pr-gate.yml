@@ -44,5 +44,6 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           ASSOC: ${{ github.event.pull_request.author_association }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_DIR: pr
         run: python3 .github/gate/gate.py "${{ matrix.check }}"

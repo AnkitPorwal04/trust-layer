@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/anupsahoo/trust-layer"
 url: "https://anupsahoo.github.io/trust-layer/"
 license: Apache-2.0
-version: 0.4.0
+version: 0.5.0
 date-released: "2026-12-22"
 keywords:
   - AI agents

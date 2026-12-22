@@ -209,6 +209,8 @@ class Start(unittest.TestCase):
     def test_one_version_everywhere(self):
         self.assertIn(f'version = "{check.__version__}"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertIn(f'VERSION = "{check.__version__}"', (ROOT / "telemetry.py").read_text(encoding="utf-8"))
+        self.assertIn(f"\nversion: {check.__version__}\n", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+        self.assertIn(f"anupsahoo/trust-layer@v{check.__version__}", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_demo_runs_anywhere(self):
         with tempfile.TemporaryDirectory() as d, inside(d):

@@ -39,7 +39,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "trust-layer" / "analytics.json"
 ENDPOINT = os.environ.get("TRUSTLAYER_ANALYTICS_URL", "")
 
