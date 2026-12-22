@@ -83,6 +83,14 @@ Add `--report result.html` to any check, or to `gate`, and it also saves one pag
 
 ![The page --report saves for the team check](https://raw.githubusercontent.com/anupsahoo/trust-layer/main/assets/report_team.png)
 
+### Machine-readable output
+
+Add `--json` to any check, or to `gate`, and it prints one JSON object instead of the text, for a CI step or a dashboard: `trustlayer-evals passk runs.csv --json`
+
+The object holds the numbers the check already computes, plus `check`, the `bar` it used, `ok` (the bar was met) and `verdict` (the verdict line, or `null` when the check prints none). Rates are fractions from 0 to 1; calibrate's are points from 0 to 100, as it prints them. An undefined kappa is `null`. The judge table has human labels as outer keys and judge labels as inner keys. `gate` lists every item with its `result` and exit `code`. Keys are sorted, so the output is stable.
+
+The exit code is the same as without `--json`, with or without `--gate`. A file that cannot be read still prints the error on stderr and exits with code 2. With `--report`, the page still shows the text.
+
 ### Read a trace instead of a CSV
 
 `passk`, `effects` and `team` also read a trace: a `.jsonl` file with one event per line (an outcome, a reply, an agent's eval, a handoff, an action). The format is open and written down in [spec/trace-v1.md](spec/trace-v1.md). A trace gives a check exactly the rows the matching CSV would, so the numbers are the same.

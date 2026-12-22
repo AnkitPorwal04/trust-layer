@@ -15,6 +15,7 @@ Six checks and a gate, one package, standard library only.
 
 Add --gate to exit with code 1 when the bar is missed, so CI can block a release.
 Add --report result.html to also save the result as one page to share or print.
+Add --json to print the numbers as one JSON object instead of text, for CI or a dashboard.
 The CSV formats are in the README and in samples/.
 """
 from __future__ import annotations

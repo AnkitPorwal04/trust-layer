@@ -1,17 +1,25 @@
 """Saving the result as one HTML page."""
 from __future__ import annotations
 
+import argparse
 import contextlib
 import html
 import io
+import json
 import re
 import sys
 from datetime import datetime
 from pathlib import Path
 
 from ._version import __version__
-from .checks.drift import BASELINE_WEEKS
+from .checks.calibrate import MIN_BUCKET, calibrate_numbers
+from .checks.drift import BASELINE_WEEKS, drift_numbers
+from .checks.effects import effects_numbers
+from .checks.judge import judge_numbers
+from .checks.passk import passk_numbers
+from .checks.team import team_numbers
 from .common import BadInput
+from .gate import cmd_gate, gate_numbers
 
 
 GOOD = {"SHIP", "TRUST THE JUDGE", "TRUST THE NUMBER", "NO SLICE GOT WORSE", "CLEAR TO SHIP"}
@@ -114,13 +122,67 @@ class Tee(io.TextIOBase):
             s.flush()
 
 
+def save_report(args, output: str) -> None:
+    try:
+        Path(args.report).write_text(report_html(args, output, datetime.now()), encoding="utf-8")
+    except OSError as err:
+        raise BadInput(f"cannot write the report {args.report}: {err.strerror}") from None
+    print(f"trustlayer-evals: report saved to {args.report}", file=sys.stderr)
+
+
 def run_with_report(args) -> int:
     copy = io.StringIO()
     with contextlib.redirect_stdout(Tee(sys.stdout, copy)):
         code = args.run(args)
-    try:
-        Path(args.report).write_text(report_html(args, copy.getvalue(), datetime.now()), encoding="utf-8")
-    except OSError as err:
-        raise BadInput(f"cannot write the report {args.report}: {err.strerror}") from None
-    print(f"trustlayer-evals: report saved to {args.report}", file=sys.stderr)
+    save_report(args, copy.getvalue())
     return code
+
+
+# --json: the numbers the check already computes, as one JSON object -----------------
+def numbers_for(args) -> dict:
+    """What each check computes, made JSON-ready. Rates are fractions from 0 to 1."""
+    if args.check == "passk":
+        r = passk_numbers(args.csv, args.k)
+        return {**r, "interval": list(r["interval"]), "k": args.k, "bar": args.bar}
+    if args.check == "judge":
+        r = judge_numbers(args.csv)
+        labels = sorted(set(r["human"]) | set(r["judge"]))
+        return {**r, "table": {h: {j: r["table"][(h, j)] for j in labels} for h in labels},
+                "human": dict(r["human"]), "judge": dict(r["judge"]), "bar": args.bar}
+    if args.check == "effects":
+        r = effects_numbers(args.csv)
+        return {**r, "text_rate": r["text"] / r["n"], "effect_rate": r["effect"] / r["n"],
+                "said_not_done_count": len(r["said_not_done"])}
+    if args.check == "team":
+        r = team_numbers(args.csv)
+        return {**r, "right_rate": r["right"] / r["n"], "evals_rate": r["evals"] / r["n"], "bar": args.bar}
+    if args.check == "drift":
+        return {"baseline_weeks": BASELINE_WEEKS, "slices": {
+            name: {"weeks": [{"week": w, "passed": p, "total": t} for w, p, t in s["weeks"]],
+                   "flag": {"week": s["flag"][0], "direction": s["flag"][1]} if s["flag"] else None}
+            for name, s in drift_numbers(args.csv).items()}}
+    if args.check == "calibrate":
+        return {**calibrate_numbers(args.csv), "bar": args.bar, "min_bucket": MIN_BUCKET}
+    raise ValueError(args.check)
+
+
+def run_with_json(args) -> int:
+    """Runs the check as usual with its text kept aside, so the verdict and exit code are the check's own,
+    then prints one JSON object instead of the text. With --report the page still shows the text."""
+    text = io.StringIO()
+    if args.check == "gate":
+        items = list(gate_numbers(args.list))
+        result = {"items": items, "passed": sum(not i["code"] for i in items), "total": len(items)}
+        with contextlib.redirect_stdout(text):
+            code = cmd_gate(args, items)
+    else:
+        with contextlib.redirect_stdout(text):
+            code = args.run(argparse.Namespace(**{**vars(args), "gate": True}))
+        result = numbers_for(args)
+    output = text.getvalue()
+    result.update({"check": args.check, "ok": code == 0,
+                   "verdict": verdict_of(args.check, output)[0] if "verdict: " in output else None})
+    if args.report:
+        save_report(args, output)
+    print(json.dumps(result, sort_keys=True))
+    return code if args.gate or args.check == "gate" else 0

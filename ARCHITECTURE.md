@@ -16,7 +16,7 @@ How the code is laid out, and the rules that keep its numbers the same on every 
 CSV ──────────────┐
                   ├─> common.read_rows ─> rows ─> checks/<check>.py ─> printed result, exit code
 trace (.jsonl) ───┘        │                                  │
-  ^                        └─ trace.rows_for                  └─> report.py (--report: one HTML page)
+  ^                        └─ trace.rows_for                  └─> report.py (--report: one HTML page; --json: one JSON object)
   │
 adapters/ (otel, jsonl) ── writes a trace from logs a team already has
 ```
@@ -34,7 +34,7 @@ knows which one it read, and the numbers cannot differ.
 | `trustlayer_evals/gate.py` | every check on one JSON list, one verdict |
 | `trustlayer_evals/trace.py` | the trace format: reading, `trace validate`, rows for each check |
 | `trustlayer_evals/adapters/` | OpenTelemetry spans and any JSON-lines log to a trace |
-| `trustlayer_evals/report.py` | the HTML page `--report` saves |
+| `trustlayer_evals/report.py` | the HTML page `--report` saves, and the JSON object `--json` prints |
 | `trustlayer_evals/start.py` | the welcome text, `demo` and `init` |
 | `check.py` | the single file the editions use; it loads the package |
 
