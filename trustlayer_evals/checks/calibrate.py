@@ -1,13 +1,13 @@
 """Check 4: said it was sure against was right (edition 22)."""
 from __future__ import annotations
 
-from ..common import BadInput, as_bool, read_rows
+from ..common import BadInput, as_bool, numbered, read_rows
 
 
 def calibrate_numbers(path: str) -> dict:
     rows = read_rows(path, ("confidence", "passed"))
     items = []
-    for line, row in enumerate(rows, start=2):
+    for line, row in numbered(rows):
         try:
             c = float(row["confidence"].rstrip("%"))
         except ValueError:

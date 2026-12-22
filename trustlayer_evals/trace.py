@@ -18,7 +18,21 @@ TEAM = ("task", "outcome_pass", "agent_evals_pass", "handoff_complete", "actions
 
 
 def is_trace(path: str) -> bool:
-    return str(path).lower().endswith(TRACE_SUFFIXES)
+    """A .jsonl or .ndjson file whose first readable line is an object with a type field.
+    Flat rows, with the CSV columns as keys, have none."""
+    if not str(path).lower().endswith(TRACE_SUFFIXES):
+        return False
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            for text in f:
+                try:
+                    e = json.loads(text)
+                except ValueError:
+                    continue
+                return isinstance(e, dict) and "type" in e
+    except (OSError, UnicodeDecodeError):
+        pass
+    return True
 
 
 def _passed(value) -> bool | None:
@@ -149,7 +163,8 @@ def rows_for(path: str, needed: tuple[str, ...]) -> list[dict]:
                 row["baseline_pass"] = flag(all(_passed(b["passed"]) for b in a["baseline"]))
             rows.append(row)
     else:
-        raise BadInput(f"{path}: this check reads a CSV file for now, not a trace")
+        raise BadInput(f"{path}: this check reads a CSV file for now, not a trace. "
+                       "Flat JSON Lines with its columns as keys work too")
     if not rows:
         raise BadInput(f"{path} has no outcome lines, so there is nothing to count")
     return rows

@@ -4,7 +4,7 @@ from __future__ import annotations
 import random
 from math import comb
 
-from ..common import BadInput, as_bool, read_rows
+from ..common import BadInput, as_bool, numbered, read_rows
 
 
 def pass_at_k(n: int, c: int, k: int) -> float:
@@ -55,7 +55,7 @@ def passk_summary(counts: list[tuple[int, int]], k: int) -> dict:
 def passk_numbers(path: str, k: int) -> dict:
     by_task: dict[str, list[bool]] = {}
     group_of: dict[str, str] = {}
-    for line, row in enumerate(read_rows(path, ("task", "passed"), optional=("group",)), start=2):
+    for line, row in numbered(read_rows(path, ("task", "passed"), optional=("group",))):
         if not row["task"]:
             raise BadInput(f"{path}, row {line}: the task column is empty")
         by_task.setdefault(row["task"], []).append(as_bool(row["passed"], path, line))

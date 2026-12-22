@@ -298,6 +298,72 @@ class Report(unittest.TestCase):
         self.assertIn("x&amp;y.csv", text)
 
 
+def flat_jsonl(csv_path: Path, out: Path) -> str:
+    """The CSV as flat JSON Lines: pass and fail as true and false, other whole numbers as numbers."""
+    import csv
+
+    def value(k: str, v: str):
+        if k.endswith(("pass", "passed", "complete")):
+            return v == "1"
+        return int(v) if v.isdigit() else v
+    with open(csv_path, newline="", encoding="utf-8") as f, open(out, "w", encoding="utf-8") as w:
+        for row in csv.DictReader(f):
+            typed = {k: value(k, v) for k, v in row.items()}
+            w.write(json.dumps(typed) + "\n")
+    return str(out)
+
+
+class JSONLines(unittest.TestCase):
+    CASES = [("passk", "runs.csv"), ("judge", "labels_tone_judge.csv"), ("effects", "effects.csv"),
+             ("team", "team.csv"), ("drift", "scores.csv"), ("calibrate", "answers.csv")]
+
+    def test_every_check_prints_the_same_from_flat_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, sample in self.CASES:
+                with self.subTest(check=name):
+                    path = flat_jsonl(S / sample, Path(d) / "rows.jsonl")
+                    want = run(name, str(S / sample))
+                    got = run(name, path)
+                    self.assertEqual(got[0], want[0])
+                    self.assertEqual(got[1].replace(path, "F"), want[1].replace(str(S / sample), "F"))
+
+    def test_passk_sample(self):
+        r = check.passk_numbers(str(S / "runs.jsonl"), 3)
+        self.assertEqual((r["tasks"], r["runs"]), (2, 6))
+        self.assertAlmostEqual(r["pass^3"], 0.5)
+
+    def test_keys_without_case_extra_keys_and_null(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "effects.ndjson"
+            p.write_text('{"Task":"A","Text_Pass":true,"Effect_Pass":false,"extra":[1]}\n\n'
+                         '{"task":"B","text_pass":"1","effect_pass":1,"note":null}\n', encoding="utf-8")
+            self.assertEqual(check.effects_numbers(str(p))["said_not_done"], ["A"])
+            self.assertEqual(run("effects", str(p), "--gate")[0], 1)
+
+    def test_a_trace_is_still_read_as_a_trace(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "t.jsonl"
+            p.write_text('{"type": "meta", "format": "trustlayer-trace", "version": 1}\n'
+                         '{"type": "outcome", "task": "a", "passed": true}\n', encoding="utf-8")
+            self.assertEqual(check.passk_numbers(str(p), 1)["runs"], 1)
+            self.assertIn("not a trace", run("judge", str(p))[2])
+
+    def test_bad_lines_give_the_line_number(self):
+        cases = [('{"task":"A","passed":1}\n{"task":', "line 2: not valid JSON"),
+                 ('{"task":"A","passed":1}\n\n[]', "line 3: each line must be one JSON object"),
+                 ('{"task":"A","passed":[1]}', "line 1: passed must be text"),
+                 ('{"task":"A"}', "Missing: passed"),
+                 ('{"task":"A","passed":true}\n\n{"task":"A","passed":"maybe"}', "row 3: cannot read")]
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "bad.jsonl"
+            for content, expected in cases:
+                with self.subTest(content=content):
+                    p.write_text(content, encoding="utf-8")
+                    code, _, err = run("passk", str(p))
+                    self.assertEqual(code, 2)
+                    self.assertIn(expected, err)
+
+
 class JsonOutput(unittest.TestCase):
     def json_run(self, *argv: str) -> dict:
         code, out, err = run(*argv, "--json")

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from math import sqrt
 
-from ..common import BadInput, as_bool, read_rows
+from ..common import BadInput, as_bool, numbered, read_rows
 
 
 BASELINE_WEEKS = 3
@@ -25,7 +25,7 @@ def drift_flags(weeks: list[tuple[int, int, int]]) -> tuple[int, str] | None:
 
 def drift_numbers(path: str) -> dict:
     counts: dict[str, dict[int, list[int]]] = {}
-    for line, row in enumerate(read_rows(path, ("week", "slice", "passed")), start=2):
+    for line, row in numbered(read_rows(path, ("week", "slice", "passed"))):
         try:
             week = int(row["week"])
         except ValueError:

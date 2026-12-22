@@ -111,6 +111,20 @@ trustlayer-evals adapt otel export.json --out run.jsonl --final-tool issue_refun
 trustlayer-evals adapt jsonl log.jsonl --out run.jsonl --map case_id=task --map ok=passed --type outcome
 ```
 
+### Or JSON Lines
+
+Every check also reads flat JSON Lines: a `.jsonl` or `.ndjson` file with one JSON object per line and the CSV's columns as keys. Keys match without case, extra keys are ignored, and pass or fail can be `true` or `false`. A file whose first line has a `type` key is read as a trace.
+
+```bash
+python3 check.py passk samples/runs.jsonl
+```
+
+```json
+{"human": "good", "judge": "bad"}
+```
+
+A line that is not a JSON object stops the check with its line number.
+
 ### Block a release in CI
 
 `--gate` makes the check exit with code 1 when the bar is missed.

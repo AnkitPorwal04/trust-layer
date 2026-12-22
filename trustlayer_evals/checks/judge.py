@@ -4,7 +4,7 @@ from __future__ import annotations
 import random
 from collections import Counter
 
-from ..common import BadInput, read_rows
+from ..common import BadInput, numbered, read_rows
 
 
 def agreement_stats(pairs: list[tuple[str, str]]) -> dict:
@@ -21,7 +21,7 @@ def judge_pairs(path: str) -> list[tuple[str, str]]:
     """(human, judge) for each row, in file order."""
     rows = read_rows(path, ("human", "judge"))
     pairs = [(r["human"].lower(), r["judge"].lower()) for r in rows]
-    for line, (h, j) in enumerate(pairs, start=2):
+    for (line, _), (h, j) in zip(numbered(rows), pairs):
         if not h or not j:
             raise BadInput(f"{path}, row {line}: human and judge both need a label")
     return pairs

@@ -1,14 +1,14 @@
 """Check 3: said it against did it (edition 18)."""
 from __future__ import annotations
 
-from ..common import as_bool, read_rows
+from ..common import as_bool, numbered, read_rows
 
 
 def effects_numbers(path: str) -> dict:
     rows = read_rows(path, ("task", "text_pass", "effect_pass"))
     said_not_done = []
     text = effect = 0
-    for line, row in enumerate(rows, start=2):
+    for line, row in numbered(rows):
         t, e = as_bool(row["text_pass"], path, line), as_bool(row["effect_pass"], path, line)
         text, effect = text + t, effect + e
         if t and not e:

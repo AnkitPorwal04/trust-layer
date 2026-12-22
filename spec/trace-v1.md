@@ -45,7 +45,7 @@ Pass and fail are JSON `true` or `false`. `1` and `0` are accepted too.
 | `effects` | `reply` and `outcome` | One row per task and run that has both. Said it is the reply, did it is the outcome. |
 | `team` | `outcome` and at least one `eval` | One row per task and run. Every agent eval passed when all its `eval` lines passed. The handoff was complete when every `handoff` line was. Actions counts the `action` lines marked final. Baseline comes from `baseline` when the trace has any. |
 
-`judge`, `drift` and `calibrate` read CSV files for now.
+`judge`, `drift` and `calibrate` read a CSV file, or flat JSON Lines with the CSV's columns as keys, not a trace. A `.jsonl` file whose first line has no `type` field is read as flat rows.
 
 When a trace has more than one run of a task, rows for `effects` and `team` are named `task#run`, for example `T001#2`.
 

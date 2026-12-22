@@ -1,14 +1,14 @@
 """Check 5: a team of agents (edition 20)."""
 from __future__ import annotations
 
-from ..common import BadInput, as_bool, read_rows
+from ..common import BadInput, as_bool, numbered, read_rows
 
 
 def team_numbers(path: str) -> dict:
     rows = read_rows(path, ("task", "outcome_pass", "agent_evals_pass", "handoff_complete", "actions"), ("baseline_pass",))
     out = {"n": len(rows), "evals": 0, "right": 0, "hidden": 0, "twice": 0, "gap": 0, "both": 0, "neither": 0,
            "baseline": 0 if "baseline_pass" in rows[0] else None}
-    for line, row in enumerate(rows, start=2):
+    for line, row in numbered(rows):
         right, evals, complete = (as_bool(row[c], path, line) for c in ("outcome_pass", "agent_evals_pass", "handoff_complete"))
         try:
             twice = int(row["actions"]) > 1
