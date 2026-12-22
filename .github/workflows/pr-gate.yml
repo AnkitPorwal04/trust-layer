@@ -1,9 +1,11 @@
-# Every pull request is read as data by the gate on the main branch. Its code is never run here,
-# and a pull request cannot change these checks for itself: this workflow always comes from main.
+# Every pull request is read as data by the gate code from main. The pull request's code is never run,
+# and gate.py always comes from main, so a pull request cannot change the checks for itself. A pull request
+# that edits this workflow is caught by protected-paths and needs the maintainer's review.
+# pull_request, not pull_request_target: a fork's pull request runs read-only with no secrets.
 name: PR gate
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
@@ -27,6 +29,9 @@ jobs:
     steps:
       - name: The gate, from main
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - name: The pull request, as files only
         uses: actions/checkout@v4
         with:

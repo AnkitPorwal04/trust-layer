@@ -21,8 +21,9 @@ PR_DIR = Path(os.environ.get("PR_DIR", "pr")).resolve()
 
 MAX_ADDED, MAX_FILES, MAX_BYTES, MAX_LINE = 400, 12, 200_000, 130
 ALLOWED_TYPES = {".py", ".md", ".csv", ".jsonl", ".json", ".yml", ".yaml", ".svg", ".toml"}
-ALLOWED_NAMES = {"LICENSE", "CODEOWNERS", ".gitignore", ".gitattributes"}
-OWNER_ONLY = (".github/", "tools/", "action.yml", "pyproject.toml", "LICENSE", "CODEOWNERS", ".gitattributes", ".gitignore", "telemetry.py")
+ALLOWED_NAMES = {"LICENSE", "CODEOWNERS", ".gitignore", ".gitattributes", "CITATION.cff"}
+OWNER_ONLY = (".github/", "tools/", "bench/", "action.yml", "pyproject.toml", "LICENSE", "CODEOWNERS", ".gitattributes",
+              ".gitignore", "telemetry.py")
 PACKAGING = re.compile(r"(^|/)(requirements[^/]*\.txt|setup\.py|setup\.cfg|Pipfile|poetry\.lock|uv\.lock|environment\.ya?ml)$")
 BANNED_IMPORTS = {"socket", "ssl", "urllib", "http", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib", "xmlrpc",
                   "webbrowser", "ctypes", "pickle", "marshal", "shelve", "subprocess", "multiprocessing", "pty",
@@ -92,8 +93,11 @@ def linked_issue(files):
 
 
 def size(files):
+    if OWNER:  # the limits keep outside pull requests reviewable; the maintainer's batches are reviewed by CI
+        return []
     added = sum(f["additions"] for f in files)
-    return ([f"{added} added lines, the limit is {MAX_ADDED}. Split it into smaller pull requests."] if added > MAX_ADDED else []) + \
+    too_many = f"{added} added lines, the limit is {MAX_ADDED}. Split it into smaller pull requests."
+    return ([too_many] if added > MAX_ADDED else []) + \
            ([f"{len(files)} files changed, the limit is {MAX_FILES}"] if len(files) > MAX_FILES else [])
 
 
@@ -125,12 +129,14 @@ def frozen_editions(files):
 
 def tests_with_code(files):
     names = {f["filename"] for f in files}
-    return ["trustlayer_evals.py changed and tests/test_check.py did not. Every change to a check needs a test."] \
-        if "trustlayer_evals.py" in names and "tests/test_check.py" not in names else []
+    code = any(n.startswith("trustlayer_evals/") for n in names)
+    tested = any(n.startswith("tests/") for n in names)
+    return ["trustlayer_evals/ changed and tests/ did not. Every change to a check needs a test."] if code and not tested else []
 
 
 def no_new_dependencies(files):
-    return [f"{f['filename']}: this repo has no dependencies and no install step" for f in files if PACKAGING.search(f["filename"])]
+    return [f"{f['filename']}: this repo has no dependencies and no install step"
+            for f in files if PACKAGING.search(f["filename"])]
 
 
 def stdlib_only(files):
@@ -142,7 +148,10 @@ def stdlib_only(files):
                    [node.module or ""] if isinstance(node, ast.ImportFrom) and node.level == 0 else []
             for mod in mods:
                 top = mod.split(".")[0]
-                if top and top not in sys.stdlib_module_names and top not in local:
+                # a file in the same folder, or a folder or file at the top of the repo: part of the pull request,
+                # so the gate checks it too
+                ours = any(p.exists() for p in ((PR_DIR / name).parent / f"{top}.py", PR_DIR / top, PR_DIR / f"{top}.py"))
+                if top and top not in sys.stdlib_module_names and top not in local and not ours:
                     out.append(f"{name}, line {node.lineno}: {top} is not in the standard library")
     return out
 
@@ -157,7 +166,8 @@ def no_network_no_exec(files):
                 mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
                 for mod in mods:
                     if mod.split(".")[0] in BANNED_IMPORTS:
-                        out.append(f"{name}, line {node.lineno}: importing {mod} is not allowed. The checks work offline and run nothing.")
+                        out.append(f"{name}, line {node.lineno}: importing {mod} is not allowed. "
+                                   "The checks work offline and run nothing.")
             elif isinstance(node, ast.Call):
                 f = node.func
                 if isinstance(f, ast.Name) and f.id in BANNED_CALLS:
@@ -228,7 +238,7 @@ def dco_signoff(files):
 def docs_for_flags(files):
     readme = PR_DIR / "README.md"
     text = readme.read_text(encoding="utf-8") if readme.is_file() and not readme.is_symlink() else ""
-    flags = {m for name, line in added_lines(files) if name == "trustlayer_evals.py"
+    flags = {m for name, line in added_lines(files) if name.startswith("trustlayer_evals/")
              for m in re.findall(r"add_argument\(\s*[\"'](--[a-z][a-z0-9-]*)[\"']", line)}
     return [f"{flag} is new in check.py and README.md does not mention it" for flag in sorted(flags) if flag not in text]
 
